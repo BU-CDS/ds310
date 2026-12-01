@@ -1093,7 +1093,7 @@ less efficient than options 1 and 2 if the length changes. why? <span class="fra
         }
           var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
           var mailtoRegex = new RegExp(/^mailto:/);
-            var filterRegex = new RegExp("https:\/\/BU-CDS\.github\.io\/ds310\/");
+            var filterRegex = new RegExp("https:\/\/ds310\.cds\.bu\.edu");
           var isInternal = (href) => {
               return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
           }

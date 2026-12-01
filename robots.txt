@@ -1,1 +1,1 @@
-Sitemap: https://BU-CDS.github.io/ds310/sitemap.xml
+Sitemap: https://ds310.cds.bu.edu/sitemap.xml
