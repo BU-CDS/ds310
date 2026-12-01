@@ -1,6 +1,10 @@
 project:
   type: website
   output-dir: _site
+  # Copied into the published site so each publish keeps the GitHub Pages
+  # custom domain (publishing replaces the whole gh-pages branch).
+  resources:
+    - CNAME
   render:
     - index.qmd
     - L01-Intro-ER.qmd
