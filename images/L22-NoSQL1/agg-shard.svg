@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 456" width="1280" height="456">
+<title>Customer aggregates sharded across three machines; a lookup of one customer goes to one machine</title>
+<rect x="30" y="92" width="396" height="358" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M30,130 v-30 a8,8 0 0 1 8,-8 h380 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="44" y="119" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff">machine 1</text>
+<rect x="42" y="142" width="372" height="142" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="56" y="174" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">{ _id: 17,</text>
+<text x="56" y="205" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  name: "Bo",</text>
+<text x="56" y="236" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  address: { … },</text>
+<text x="56" y="267" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  orders: [ {…} ] }</text>
+<rect x="42" y="296" width="372" height="142" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="56" y="328" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">{ _id: 63,</text>
+<text x="56" y="359" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  name: "Di",</text>
+<text x="56" y="390" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  address: { … },</text>
+<text x="56" y="421" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  orders: [ {…}, {…} ] }</text>
+<rect x="442" y="92" width="396" height="358" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M442,130 v-30 a8,8 0 0 1 8,-8 h380 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="456" y="119" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff">machine 2</text>
+<rect x="454" y="142" width="372" height="142" rx="6" fill="#fbe6d0" stroke="#cc6600" stroke-width="2.5"/>
+<text x="468" y="174" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">{ _id: 58,</text>
+<text x="468" y="205" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  name: "Ann",</text>
+<text x="468" y="236" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  address: { … },</text>
+<text x="468" y="267" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  orders: [ {…}, {…} ] }</text>
+<rect x="454" y="296" width="372" height="142" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="468" y="328" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">{ _id: 21,</text>
+<text x="468" y="359" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  name: "Ed",</text>
+<text x="468" y="390" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  address: { … },</text>
+<text x="468" y="421" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  orders: [ {…} ] }</text>
+<rect x="854" y="92" width="396" height="358" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M854,130 v-30 a8,8 0 0 1 8,-8 h380 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="868" y="119" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff">machine 3</text>
+<rect x="866" y="142" width="372" height="142" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="880" y="174" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">{ _id: 42,</text>
+<text x="880" y="205" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  name: "Cy",</text>
+<text x="880" y="236" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  address: { … },</text>
+<text x="880" y="267" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  orders: [ {…}, {…} ] }</text>
+<rect x="866" y="296" width="372" height="142" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="880" y="328" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">{ _id: 90,</text>
+<text x="880" y="359" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  name: "Flo",</text>
+<text x="880" y="390" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  address: { … },</text>
+<text x="880" y="421" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" xml:space="preserve">  orders: [ {…} ] }</text>
+<rect x="480.0" y="6" width="320" height="46" rx="23" fill="#fff" stroke="#3a5fcd" stroke-width="2.5"/>
+<text x="640.0" y="37" text-anchor="middle" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="24" fill="#3a5fcd">find customer 58</text>
+<line x1="640.0" y1="54" x2="640.0" y2="76" stroke="#3a5fcd" stroke-width="3"/>
+<path d="M640.0,89 l-8,-16 h16 z" fill="#3a5fcd"/>
+<text x="825.0" y="37" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-style="italic" fill="#3a5fcd">one request, one machine</text>
+</svg>

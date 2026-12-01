@@ -158,14 +158,14 @@
     "href": "L22-NoSQL1.html#the-rise-of-nosql-cont.",
     "title": "NoSQL: Overview",
     "section": "The Rise of NoSQL (cont.)",
-    "text": "The Rise of NoSQL (cont.)\n\nDistributing data and compuation can be effecitive, but there is a problem: Relational DBMSs do not scale well to large clusters.\n\nA normalized database relies on joins to combine data from multiple tables.\n\nJoin queries are difficult to scale across a cluster.\nTables needed may be on different machines.\n\nA sharded table can have rows on different machines.\n\nUsing traditional indexing, eg, B+-trees, is not efficient\nB+-trees are designed for single machines, with fast access to tree nodes.\n\n\n\n\n\nGoogle and Amazon each developed their own alternative approaches to data management on clusters.\n\nGoogle: BigTable\nAmazon: DynamoDB\n\n\n\n\n\nThe systems and papers that Google and Amazon published about their efforts got others interested in developing similar DBMSs.\n\n\n\n\n➔ noSQL"
+    "text": "The Rise of NoSQL (cont.)\n\nDistributing data and computation can be effective, but there is a problem: Relational DBMSs do not scale well to large clusters.\n\nA normalized database relies on joins to combine data from multiple tables.\n\nJoin queries are difficult to scale across a cluster.\nTables needed may be on different machines.\n\nA sharded table can have rows on different machines.\n\nUsing traditional indexing, eg, B+-trees, is not efficient\nB+-trees are designed for single machines, with fast access to tree nodes.\n\n\n\n\n\nGoogle and Amazon each developed their own alternative approaches to data management on clusters.\n\nGoogle: BigTable\nAmazon: DynamoDB\n\n\n\n\n\nThe systems and papers that Google and Amazon published about their efforts got others interested in developing similar DBMSs.\n\n\n\n\n➔ NoSQL"
   },
   {
     "objectID": "L22-NoSQL1.html#what-does-nosql-mean",
     "href": "L22-NoSQL1.html#what-does-nosql-mean",
     "title": "NoSQL: Overview",
     "section": "What Does NoSQL Mean?",
-    "text": "What Does NoSQL Mean?\nThe term “NoSQL” is not well defined, but it is generally used to describe a class of databases that are not relational.\nTypical characteristics of NoSQL DBMSs:\n\ndon’t use SQL / the relational model\ndon’t emphasize transactions\n\nprobably don’t support atomic operations, or independence of operations\nmaybe don’t even support consistency\n\ndo not enforce normalization - data can be structued in trees or other other forms\ndesigned for use on clusters\n\ngood support for sharding/fragmentation and replication\n\neither schema-less or using a flexible schema"
+    "text": "What Does NoSQL Mean?\nThe term “NoSQL” is not well defined, but it is generally used to describe a class of databases that are not relational.\nTypical characteristics of NoSQL DBMSs:\n\ndon’t use SQL / the relational model\ndon’t emphasize transactions\n\nprobably don’t support atomic operations, or independence of operations\nmaybe don’t even support consistency\n\ndo not enforce normalization - data can be structured in trees or other forms\ndesigned for use on clusters\n\ngood support for sharding/fragmentation and replication\n\neither schema-less or using a flexible schema"
   },
   {
     "objectID": "L22-NoSQL1.html#flavors-of-nosql",
@@ -182,11 +182,18 @@
     "text": "Key-Value Stores\n\nSimple data model: key/value pairs\n\nthe DBMS does not attempt to interpret the value\n\nQueries are limited to query by key.\n\nget/put/update/delete a key/value pair\niterate over key/value pairs\n\noften in-memory, including across multiple machines\nexample: memcached"
   },
   {
+    "objectID": "L22-NoSQL1.html#key-value-stores-example",
+    "href": "L22-NoSQL1.html#key-value-stores-example",
+    "title": "NoSQL: Overview",
+    "section": "Key-Value Stores: Example",
+    "text": "Key-Value Stores: Example\n\nA web site keeps each logged-in user’s session in a key-value store.\n\nkey: the session ID from the browser’s cookie\nvalue: whatever the application chooses to store\n\n\n\n\n\nkey\nvalue\n\n\n\n\nsession:8f3a\n{user: \"alice\", cart: [1041, 2203]}\n\n\nsession:c71e\n{user: \"bob\", cart: []}\n\n\npage:/home\n&lt;html&gt;&lt;body&gt;Welcome ...\n\n\n\n\nEvery operation names a key:\n\n\nput(\"session:8f3a\", '{user: \"alice\", cart: [1041, 2203]}')\nget(\"session:8f3a\")       →  '{user: \"alice\", cart: [1041, 2203]}'\ndelete(\"session:8f3a\")\n\n\n\nTo the DBMS, each value is just a string of bytes.\n\nWhich sessions have item 1041 in the cart? can’t be asked of the DBMS\nthe application would have to get every pair and examine the values itself"
+  },
+  {
     "objectID": "L22-NoSQL1.html#document-databases",
     "href": "L22-NoSQL1.html#document-databases",
     "title": "NoSQL: Overview",
     "section": "Document Databases",
-    "text": "Document Databases\n\nAlso store key/value pairs\nUnlike key-value stores, the value is not opaque.\n\nit is a document containing semistructured data\nit can be examined and used by the DBMS\nfor example, documents can represented in JSON or BSON (binary JSON)\n\nQueries:\n\ncan be based on the key (as in key/value stores)\nmore often, are based on the contents of the document\n\nHere again, there is support for sharding and replication.\n\nthe sharding can be based on values within the document\n\nexample: MongoDB"
+    "text": "Document Databases\n\nAlso store key/value pairs\nUnlike key-value stores, the value is not opaque.\n\nit is a document containing semistructured data\nit can be examined and used by the DBMS\nfor example, documents can be represented in JSON or BSON (binary JSON)\n\nQueries:\n\ncan be based on the key (as in key/value stores)\nmore often, are based on the contents of the document\n\nHere again, there is support for sharding and replication.\n\nthe sharding can be based on values within the document\n\nexample: MongoDB"
   },
   {
     "objectID": "L22-NoSQL1.html#column-family-databases",
@@ -228,7 +235,14 @@
     "href": "L22-NoSQL1.html#aggregate-orientation-cont.",
     "title": "NoSQL: Overview",
     "section": "Aggregate Orientation (cont.)",
-    "text": "Aggregate Orientation (cont.)\n\nExample: data about customers\n\nRDBMS: store a customer’s address in only one table\n\nuse foreign keys in other tables that refer to the address\n\naggregate-oriented system: store the full customer address in several places:\n\ncustomer aggregates\norder aggregates\netc.\n\n\nBenefits of an aggregate-based approach in a NoSQL store:\n\nprovides a unit for sharding across the cluster\nallows us to get related data without needing to access many different nodes"
+    "text": "Aggregate Orientation (cont.)\n\nExample: data about customers\n\nRDBMS: store a customer’s address in only one table\n\nuse foreign keys in other tables that refer to the address\n\n\n\n\n\n\n\n\n\nExample (cont.):\n\naggregate-oriented system: store the full customer address in several places\n\ncustomer aggregates, order aggregates, etc."
+  },
+  {
+    "objectID": "L22-NoSQL1.html#aggregate-orientation-cont.-1",
+    "href": "L22-NoSQL1.html#aggregate-orientation-cont.-1",
+    "title": "NoSQL: Overview",
+    "section": "Aggregate Orientation (cont.)",
+    "text": "Aggregate Orientation (cont.)\n\nBenefits of an aggregate-based approach in a NoSQL store:\n\nprovides a unit for sharding across the cluster\nallows us to get related data without needing to access many different nodes"
   },
   {
     "objectID": "L22-NoSQL1.html#schemalessness",
@@ -270,7 +284,7 @@
     "href": "L22-NoSQL1.html#bson",
     "title": "NoSQL: Overview",
     "section": "BSON",
-    "text": "BSON\n\nMongoDB actually uses BSON.\n\na binary representation of JSON\nBSON = marshalled JSON!\n\nBSON includes some additional types that are not part of JSON.\n\nin particular, a type called ObjectID for unique id values.\n\nEach MongoDB document is a BSON object."
+    "text": "BSON\n\nMongoDB actually uses BSON.\n\na binary representation of JSON\nBSON = marshalled JSON!\n\n\n\n\n\n\n\n\nBSON includes some additional types that are not part of JSON.\n\nin particular, a type called ObjectID for unique id values.\n\nEach MongoDB document is a BSON object."
   },
   {
     "objectID": "L22-NoSQL1.html#the-_id-field",

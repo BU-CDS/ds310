@@ -101,7 +101,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-0514a50cbd4ec1f975d337196a44688e.css">
+  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-2b673df5c23d6b41a7ddadc71e2b2fbf.css">
   <link href="site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -219,7 +219,7 @@ Data Science 310
 <section id="the-rise-of-nosql" class="slide level2">
 <h2>The Rise of NoSQL</h2>
 <div class="columns">
-<div class="column" style="width:54%;">
+<div class="column" style="width:60%;">
 <ul>
 <li>Beginning in the early 2000s, web-based applications increasingly needed to deal with massive amounts of:
 <ul>
@@ -239,14 +239,14 @@ Data Science 310
 <li>can take advantage of cloud-based storage</li>
 </ul></li>
 </ul>
-</div><div class="column" style="width:46%;">
+</div><div class="column" style="width:40%;">
 <p><img data-src="images/L22-NoSQL1/cluster.svg" style="width:100.0%" alt="Three commodity machines, each with a CPU and a locally attached disk, connected by a high-bandwidth interconnect."></p>
 </div></div>
 </section>
 <section id="the-rise-of-nosql-cont." class="slide level2">
 <h2>The Rise of NoSQL (cont.)</h2>
 <ul>
-<li>Distributing data and compuation can be effecitive, but there is a problem: <strong>Relational DBMSs do not scale well to large clusters.</strong>
+<li>Distributing data and computation can be effective, but there is a problem: <strong>Relational DBMSs do not scale well to large clusters.</strong>
 <ul>
 <li>A normalized database relies on joins to combine data from multiple tables.
 <ul>
@@ -276,7 +276,7 @@ Data Science 310
 </div>
 <div class="fragment">
 <div style="margin-left: 4em;">
-<p>➔ noSQL</p>
+<p>➔ NoSQL</p>
 </div>
 </div>
 </section>
@@ -291,7 +291,7 @@ Data Science 310
 <li class="fragment">probably don’t support atomic operations, or independence of operations</li>
 <li class="fragment">maybe don’t even support consistency</li>
 </ul></li>
-<li class="fragment">do not enforce normalization - data can be structued in trees or other other forms</li>
+<li class="fragment">do not enforce normalization - data can be structured in trees or other forms</li>
 <li class="fragment">designed for use on clusters
 <ul>
 <li class="fragment">good support for sharding/fragmentation and replication</li>
@@ -340,6 +340,55 @@ Sadalage and Fowler, *NoSQL Distilled*\
 <li>example: memcached</li>
 </ul>
 </section>
+<section id="key-value-stores-example" class="slide level2">
+<h2>Key-Value Stores: Example</h2>
+<ul>
+<li>A web site keeps each logged-in user’s <em>session</em> in a key-value store.
+<ul>
+<li>key: the session ID from the browser’s cookie</li>
+<li>value: whatever the application chooses to store</li>
+</ul></li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">key</th>
+<th style="text-align: left;">value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>session:8f3a</code></td>
+<td style="text-align: left;"><code>{user: "alice", cart: [1041, 2203]}</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>session:c71e</code></td>
+<td style="text-align: left;"><code>{user: "bob", cart: []}</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>page:/home</code></td>
+<td style="text-align: left;"><code>&lt;html&gt;&lt;body&gt;Welcome ...</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Every operation names a key:</li>
+</ul>
+<div class="big-code">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb1-1"><a aria-label="1"></a>put("session:8f3a", '{user: "alice", cart: [1041, 2203]}')</span>
+<span id="cb1-2"><a aria-label="2"></a>get("session:8f3a")       →  '{user: "alice", cart: [1041, 2203]}'</span>
+<span id="cb1-3"><a aria-label="3"></a>delete("session:8f3a")</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<ul>
+<li>To the DBMS, each value is just a string of bytes.
+<ul>
+<li><em>Which sessions have item 1041 in the cart?</em> can’t be asked of the DBMS</li>
+<li>the application would have to get every pair and examine the values itself</li>
+</ul></li>
+</ul>
+</div>
+</section>
 <section id="document-databases" class="slide level2">
 <h2>Document Databases</h2>
 <ul>
@@ -348,7 +397,7 @@ Sadalage and Fowler, *NoSQL Distilled*\
 <ul>
 <li>it is a <em>document</em> containing semistructured data</li>
 <li>it <em>can</em> be examined and used by the DBMS</li>
-<li>for example, documents can represented in JSON or BSON (binary JSON)</li>
+<li>for example, documents can be represented in JSON or BSON (binary JSON)</li>
 </ul></li>
 <li>Queries:
 <ul>
@@ -461,7 +510,7 @@ Sadalage and Fowler, *NoSQL Distilled*\
 </ul>
 </div>
 </section>
-<section id="aggregate-orientation-cont." class="slide level2">
+<section id="aggregate-orientation-cont." class="slide level2 tight-figs">
 <h2>Aggregate Orientation (cont.)</h2>
 <ul>
 <li>Example: data about customers
@@ -470,19 +519,42 @@ Sadalage and Fowler, *NoSQL Distilled*\
 <ul>
 <li>use foreign keys in other tables that refer to the address</li>
 </ul></li>
-<li>aggregate-oriented system: store the full customer address in several places:
+</ul></li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L22-NoSQL1/agg-rdbms.svg" class="nostretch quarto-figure quarto-figure-center" style="width:90.0%" alt="Three relational tables, Orders, Customers and Addresses. The highlighted rows for one order are linked by foreign keys: the order refers to its customer and its shipping address, and the customer refers to the same address."></p>
+</figure>
+</div>
 <ul>
-<li>customer aggregates</li>
-<li>order aggregates</li>
-<li>etc.</li>
+<li>Example (cont.):
+<ul>
+<li>aggregate-oriented system: store the full customer address in several places
+<ul>
+<li>customer aggregates, order aggregates, etc.</li>
 </ul></li>
 </ul></li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L22-NoSQL1/agg-docs.svg" class="nostretch quarto-figure quarto-figure-center" style="width:90.0%" alt="Two JSON-style documents. The customer aggregate for Ann embeds her address. The order aggregate for order 77 embeds the customer's id and name and its own copy of the same address."></p>
+</figure>
+</div>
+</section>
+<section id="aggregate-orientation-cont.-1" class="slide level2">
+<h2>Aggregate Orientation (cont.)</h2>
+<ul>
 <li>Benefits of an aggregate-based approach in a NoSQL store:
 <ul>
 <li>provides a unit for sharding across the cluster</li>
 <li>allows us to get related data without needing to access many different nodes</li>
 </ul></li>
 </ul>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L22-NoSQL1/agg-shard.svg" class="quarto-figure quarto-figure-center" style="width:96.0%" alt="Six JSON-style customer aggregates, each with an embedded address and embedded orders, spread two per machine across three machines. A request to find customer 58 goes to the single machine that holds that aggregate."></p>
+</figure>
+</div>
 </section>
 <section id="schemalessness" class="slide level2">
 <h2>Schemalessness</h2>
@@ -547,13 +619,13 @@ Sadalage and Fowler, *NoSQL Distilled*\
 <li>an <em>object</em>, which is a sequence of <em>fields</em> (name:value pairs)</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb1-1"><a aria-label="1"></a>{ id: "1000",</span>
-<span id="cb1-2"><a aria-label="2"></a>  name: "Sanders Theatre",</span>
-<span id="cb1-3"><a aria-label="3"></a>  capacity: 1000 }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb2-1"><a aria-label="1"></a>{ id: "1000",</span>
+<span id="cb2-2"><a aria-label="2"></a>  name: "Sanders Theatre",</span>
+<span id="cb2-3"><a aria-label="3"></a>  capacity: 1000 }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>an <em>array</em> of values</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb2-1"><a aria-label="1"></a>[ "123-456-7890", "222-222-2222", "333-333-3333" ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb3-1"><a aria-label="1"></a>[ "123-456-7890", "222-222-2222", "333-333-3333" ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>A value can be:
 <ul>
@@ -565,24 +637,24 @@ Sadalage and Fowler, *NoSQL Distilled*\
 </section>
 <section id="example-json-object-for-a-person" class="slide level2">
 <h2>Example: JSON Object for a Person</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource json number-lines code-with-copy"><code class="sourceCode json"><span id="cb3-1"><a aria-label="1"></a><span class="fu">{</span>   <span class="er">firstName</span><span class="fu">:</span> <span class="st">"John"</span><span class="fu">,</span></span>
-<span id="cb3-2"><a aria-label="2"></a>    <span class="er">lastName</span><span class="fu">:</span> <span class="st">"Smith"</span><span class="fu">,</span></span>
-<span id="cb3-3"><a aria-label="3"></a>    <span class="er">age</span><span class="fu">:</span> <span class="dv">25</span><span class="fu">,</span></span>
-<span id="cb3-4"><a aria-label="4"></a>    <span class="er">address</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb3-5"><a aria-label="5"></a>        <span class="er">streetAddress</span><span class="fu">:</span> <span class="st">"21 2nd Street"</span><span class="fu">,</span></span>
-<span id="cb3-6"><a aria-label="6"></a>        <span class="er">city</span><span class="fu">:</span> <span class="st">"New York"</span><span class="fu">,</span></span>
-<span id="cb3-7"><a aria-label="7"></a>        <span class="er">state</span><span class="fu">:</span> <span class="st">"NY"</span><span class="fu">,</span></span>
-<span id="cb3-8"><a aria-label="8"></a>        <span class="er">postalCode</span><span class="fu">:</span> <span class="st">"10021"</span></span>
-<span id="cb3-9"><a aria-label="9"></a>    <span class="fu">},</span></span>
-<span id="cb3-10"><a aria-label="10"></a>    <span class="er">phoneNumbers</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb3-11"><a aria-label="11"></a>        <span class="fu">{</span>   <span class="er">type</span><span class="fu">:</span> <span class="st">"home"</span><span class="fu">,</span></span>
-<span id="cb3-12"><a aria-label="12"></a>            <span class="er">number</span><span class="fu">:</span> <span class="st">"212-555-1234"</span></span>
-<span id="cb3-13"><a aria-label="13"></a>        <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb3-14"><a aria-label="14"></a>        <span class="fu">{</span>   <span class="er">type</span><span class="fu">:</span> <span class="st">"mobile"</span><span class="fu">,</span></span>
-<span id="cb3-15"><a aria-label="15"></a>            <span class="er">number</span><span class="fu">:</span> <span class="st">"646-555-4567"</span></span>
-<span id="cb3-16"><a aria-label="16"></a>        <span class="fu">}</span></span>
-<span id="cb3-17"><a aria-label="17"></a>    <span class="ot">]</span></span>
-<span id="cb3-18"><a aria-label="18"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource json number-lines code-with-copy"><code class="sourceCode json"><span id="cb4-1"><a aria-label="1"></a><span class="fu">{</span>   <span class="er">firstName</span><span class="fu">:</span> <span class="st">"John"</span><span class="fu">,</span></span>
+<span id="cb4-2"><a aria-label="2"></a>    <span class="er">lastName</span><span class="fu">:</span> <span class="st">"Smith"</span><span class="fu">,</span></span>
+<span id="cb4-3"><a aria-label="3"></a>    <span class="er">age</span><span class="fu">:</span> <span class="dv">25</span><span class="fu">,</span></span>
+<span id="cb4-4"><a aria-label="4"></a>    <span class="er">address</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb4-5"><a aria-label="5"></a>        <span class="er">streetAddress</span><span class="fu">:</span> <span class="st">"21 2nd Street"</span><span class="fu">,</span></span>
+<span id="cb4-6"><a aria-label="6"></a>        <span class="er">city</span><span class="fu">:</span> <span class="st">"New York"</span><span class="fu">,</span></span>
+<span id="cb4-7"><a aria-label="7"></a>        <span class="er">state</span><span class="fu">:</span> <span class="st">"NY"</span><span class="fu">,</span></span>
+<span id="cb4-8"><a aria-label="8"></a>        <span class="er">postalCode</span><span class="fu">:</span> <span class="st">"10021"</span></span>
+<span id="cb4-9"><a aria-label="9"></a>    <span class="fu">},</span></span>
+<span id="cb4-10"><a aria-label="10"></a>    <span class="er">phoneNumbers</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb4-11"><a aria-label="11"></a>        <span class="fu">{</span>   <span class="er">type</span><span class="fu">:</span> <span class="st">"home"</span><span class="fu">,</span></span>
+<span id="cb4-12"><a aria-label="12"></a>            <span class="er">number</span><span class="fu">:</span> <span class="st">"212-555-1234"</span></span>
+<span id="cb4-13"><a aria-label="13"></a>        <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-14"><a aria-label="14"></a>        <span class="fu">{</span>   <span class="er">type</span><span class="fu">:</span> <span class="st">"mobile"</span><span class="fu">,</span></span>
+<span id="cb4-15"><a aria-label="15"></a>            <span class="er">number</span><span class="fu">:</span> <span class="st">"646-555-4567"</span></span>
+<span id="cb4-16"><a aria-label="16"></a>        <span class="fu">}</span></span>
+<span id="cb4-17"><a aria-label="17"></a>    <span class="ot">]</span></span>
+<span id="cb4-18"><a aria-label="18"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment sub">
 <ul>
 <li>fields with atomic values: <code>firstName</code>, <code>lastName</code>, <code>age</code></li>
@@ -607,6 +679,13 @@ Sadalage and Fowler, *NoSQL Distilled*\
 <li>a binary representation of JSON</li>
 <li>BSON = marshalled JSON!</li>
 </ul></li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L22-NoSQL1/json-bson.svg" class="quarto-figure quarto-figure-center" style="width:96.0%" alt="The document with name Avatar and year 2009, shown first as 29 characters of JSON text and then as 32 BSON bytes: a 4-byte document size, then for each field a type byte, the field name, and the value (a string with its size, or a 32-bit integer), and a final end byte."></p>
+</figure>
+</div>
+<ul>
 <li>BSON includes some additional types that are not part of JSON.
 <ul>
 <li>in particular, a type called ObjectID for unique id values.</li>
@@ -830,44 +909,44 @@ Actor(actor_id, movie_id)   Director(director_id, movie_id)</p>
 </section>
 <section id="sample-movie-document" class="slide level2">
 <h2>Sample Movie Document</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource json number-lines code-with-copy"><code class="sourceCode json"><span id="cb4-1"><a aria-label="1"></a><span class="fu">{</span> <span class="er">_id</span><span class="fu">:</span> <span class="st">"0499549"</span><span class="fu">,</span></span>
-<span id="cb4-2"><a aria-label="2"></a>  <span class="er">name</span><span class="fu">:</span> <span class="st">"Avatar"</span><span class="fu">,</span></span>
-<span id="cb4-3"><a aria-label="3"></a>  <span class="er">year</span><span class="fu">:</span> <span class="dv">2009</span><span class="fu">,</span></span>
-<span id="cb4-4"><a aria-label="4"></a>  <span class="er">rating</span><span class="fu">:</span> <span class="st">"PG-13"</span><span class="fu">,</span></span>
-<span id="cb4-5"><a aria-label="5"></a>  <span class="er">runtime</span><span class="fu">:</span> <span class="dv">162</span><span class="fu">,</span></span>
-<span id="cb4-6"><a aria-label="6"></a>  <span class="er">genre</span><span class="fu">:</span> <span class="st">"AVYS"</span><span class="fu">,</span></span>
-<span id="cb4-7"><a aria-label="7"></a>  <span class="er">earnings_rank</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
-<span id="cb4-8"><a aria-label="8"></a>  <span class="er">actors</span><span class="fu">:</span> <span class="ot">[</span> <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0000244"</span><span class="fu">,</span></span>
-<span id="cb4-9"><a aria-label="9"></a>              <span class="er">name</span><span class="fu">:</span> <span class="st">"Sigourney Weaver"</span> <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb4-10"><a aria-label="10"></a>            <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0002332"</span><span class="fu">,</span></span>
-<span id="cb4-11"><a aria-label="11"></a>              <span class="er">name</span><span class="fu">:</span> <span class="st">"Stephen Lang"</span> <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb4-12"><a aria-label="12"></a>            <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0735442"</span><span class="fu">,</span></span>
-<span id="cb4-13"><a aria-label="13"></a>              <span class="er">name</span><span class="fu">:</span> <span class="st">"Michelle Rodriguez"</span> <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb4-14"><a aria-label="14"></a>            <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0757855"</span><span class="fu">,</span></span>
-<span id="cb4-15"><a aria-label="15"></a>              <span class="er">name</span><span class="fu">:</span> <span class="st">"Zoe Saldana"</span> <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb4-16"><a aria-label="16"></a>            <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0941777"</span><span class="fu">,</span></span>
-<span id="cb4-17"><a aria-label="17"></a>              <span class="er">name</span><span class="fu">:</span> <span class="st">"Sam Worthington"</span> <span class="fu">}</span> <span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb4-18"><a aria-label="18"></a>  <span class="er">directors</span><span class="fu">:</span> <span class="ot">[</span> <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0000116"</span><span class="fu">,</span></span>
-<span id="cb4-19"><a aria-label="19"></a>                 <span class="er">name</span><span class="fu">:</span> <span class="st">"James Cameron"</span> <span class="fu">}</span> <span class="ot">]</span> <span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource json number-lines code-with-copy"><code class="sourceCode json"><span id="cb5-1"><a aria-label="1"></a><span class="fu">{</span> <span class="er">_id</span><span class="fu">:</span> <span class="st">"0499549"</span><span class="fu">,</span></span>
+<span id="cb5-2"><a aria-label="2"></a>  <span class="er">name</span><span class="fu">:</span> <span class="st">"Avatar"</span><span class="fu">,</span></span>
+<span id="cb5-3"><a aria-label="3"></a>  <span class="er">year</span><span class="fu">:</span> <span class="dv">2009</span><span class="fu">,</span></span>
+<span id="cb5-4"><a aria-label="4"></a>  <span class="er">rating</span><span class="fu">:</span> <span class="st">"PG-13"</span><span class="fu">,</span></span>
+<span id="cb5-5"><a aria-label="5"></a>  <span class="er">runtime</span><span class="fu">:</span> <span class="dv">162</span><span class="fu">,</span></span>
+<span id="cb5-6"><a aria-label="6"></a>  <span class="er">genre</span><span class="fu">:</span> <span class="st">"AVYS"</span><span class="fu">,</span></span>
+<span id="cb5-7"><a aria-label="7"></a>  <span class="er">earnings_rank</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb5-8"><a aria-label="8"></a>  <span class="er">actors</span><span class="fu">:</span> <span class="ot">[</span> <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0000244"</span><span class="fu">,</span></span>
+<span id="cb5-9"><a aria-label="9"></a>              <span class="er">name</span><span class="fu">:</span> <span class="st">"Sigourney Weaver"</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb5-10"><a aria-label="10"></a>            <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0002332"</span><span class="fu">,</span></span>
+<span id="cb5-11"><a aria-label="11"></a>              <span class="er">name</span><span class="fu">:</span> <span class="st">"Stephen Lang"</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb5-12"><a aria-label="12"></a>            <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0735442"</span><span class="fu">,</span></span>
+<span id="cb5-13"><a aria-label="13"></a>              <span class="er">name</span><span class="fu">:</span> <span class="st">"Michelle Rodriguez"</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb5-14"><a aria-label="14"></a>            <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0757855"</span><span class="fu">,</span></span>
+<span id="cb5-15"><a aria-label="15"></a>              <span class="er">name</span><span class="fu">:</span> <span class="st">"Zoe Saldana"</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb5-16"><a aria-label="16"></a>            <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0941777"</span><span class="fu">,</span></span>
+<span id="cb5-17"><a aria-label="17"></a>              <span class="er">name</span><span class="fu">:</span> <span class="st">"Sam Worthington"</span> <span class="fu">}</span> <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb5-18"><a aria-label="18"></a>  <span class="er">directors</span><span class="fu">:</span> <span class="ot">[</span> <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0000116"</span><span class="fu">,</span></span>
+<span id="cb5-19"><a aria-label="19"></a>                 <span class="er">name</span><span class="fu">:</span> <span class="st">"James Cameron"</span> <span class="fu">}</span> <span class="ot">]</span> <span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="sample-person-and-oscar-documents" class="slide level2">
 <h2>Sample Person and Oscar Documents</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource json number-lines code-with-copy"><code class="sourceCode json"><span id="cb5-1"><a aria-label="1"></a><span class="fu">{</span> <span class="er">_id</span><span class="fu">:</span> <span class="st">"0000059"</span><span class="fu">,</span></span>
-<span id="cb5-2"><a aria-label="2"></a>  <span class="er">name</span><span class="fu">:</span> <span class="st">"Laurence Olivier"</span><span class="fu">,</span></span>
-<span id="cb5-3"><a aria-label="3"></a>  <span class="er">dob</span><span class="fu">:</span> <span class="st">"1907-5-22"</span><span class="fu">,</span></span>
-<span id="cb5-4"><a aria-label="4"></a>  <span class="er">pob</span><span class="fu">:</span> <span class="st">"Dorking, Surrey, England, UK"</span><span class="fu">,</span></span>
-<span id="cb5-5"><a aria-label="5"></a>  <span class="er">hasActed</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
-<span id="cb5-6"><a aria-label="6"></a>  <span class="er">hasDirected</span><span class="fu">:</span> <span class="kw">true</span></span>
-<span id="cb5-7"><a aria-label="7"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource json number-lines code-with-copy"><code class="sourceCode json"><span id="cb6-1"><a aria-label="1"></a><span class="fu">{</span> <span class="er">_id</span><span class="fu">:</span> <span class="st">"0000059"</span><span class="fu">,</span></span>
+<span id="cb6-2"><a aria-label="2"></a>  <span class="er">name</span><span class="fu">:</span> <span class="st">"Laurence Olivier"</span><span class="fu">,</span></span>
+<span id="cb6-3"><a aria-label="3"></a>  <span class="er">dob</span><span class="fu">:</span> <span class="st">"1907-5-22"</span><span class="fu">,</span></span>
+<span id="cb6-4"><a aria-label="4"></a>  <span class="er">pob</span><span class="fu">:</span> <span class="st">"Dorking, Surrey, England, UK"</span><span class="fu">,</span></span>
+<span id="cb6-5"><a aria-label="5"></a>  <span class="er">hasActed</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb6-6"><a aria-label="6"></a>  <span class="er">hasDirected</span><span class="fu">:</span> <span class="kw">true</span></span>
+<span id="cb6-7"><a aria-label="7"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource json number-lines code-with-copy"><code class="sourceCode json"><span id="cb6-1"><a aria-label="1"></a><span class="fu">{</span> <span class="er">_id</span><span class="fu">:</span> <span class="er">ObjectId(</span><span class="st">"528bf38ce6d3df97b49a0569"</span><span class="er">)</span><span class="fu">,</span></span>
-<span id="cb6-2"><a aria-label="2"></a>  <span class="er">year</span><span class="fu">:</span> <span class="dv">2013</span><span class="fu">,</span></span>
-<span id="cb6-3"><a aria-label="3"></a>  <span class="er">type</span><span class="fu">:</span> <span class="st">"BEST-ACTOR"</span><span class="fu">,</span></span>
-<span id="cb6-4"><a aria-label="4"></a>  <span class="er">person</span><span class="fu">:</span> <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0000358"</span><span class="fu">,</span></span>
-<span id="cb6-5"><a aria-label="5"></a>            <span class="er">name</span><span class="fu">:</span> <span class="st">"Daniel Day-Lewis"</span> <span class="fu">},</span></span>
-<span id="cb6-6"><a aria-label="6"></a>  <span class="er">movie</span><span class="fu">:</span> <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0443272"</span><span class="fu">,</span></span>
-<span id="cb6-7"><a aria-label="7"></a>           <span class="er">name</span><span class="fu">:</span> <span class="st">"Lincoln"</span> <span class="fu">}</span></span>
-<span id="cb6-8"><a aria-label="8"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource json number-lines code-with-copy"><code class="sourceCode json"><span id="cb7-1"><a aria-label="1"></a><span class="fu">{</span> <span class="er">_id</span><span class="fu">:</span> <span class="er">ObjectId(</span><span class="st">"528bf38ce6d3df97b49a0569"</span><span class="er">)</span><span class="fu">,</span></span>
+<span id="cb7-2"><a aria-label="2"></a>  <span class="er">year</span><span class="fu">:</span> <span class="dv">2013</span><span class="fu">,</span></span>
+<span id="cb7-3"><a aria-label="3"></a>  <span class="er">type</span><span class="fu">:</span> <span class="st">"BEST-ACTOR"</span><span class="fu">,</span></span>
+<span id="cb7-4"><a aria-label="4"></a>  <span class="er">person</span><span class="fu">:</span> <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0000358"</span><span class="fu">,</span></span>
+<span id="cb7-5"><a aria-label="5"></a>            <span class="er">name</span><span class="fu">:</span> <span class="st">"Daniel Day-Lewis"</span> <span class="fu">},</span></span>
+<span id="cb7-6"><a aria-label="6"></a>  <span class="er">movie</span><span class="fu">:</span> <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0443272"</span><span class="fu">,</span></span>
+<span id="cb7-7"><a aria-label="7"></a>           <span class="er">name</span><span class="fu">:</span> <span class="st">"Lincoln"</span> <span class="fu">}</span></span>
+<span id="cb7-8"><a aria-label="8"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 
 

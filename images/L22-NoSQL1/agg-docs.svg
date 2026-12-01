@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 192" width="1280" height="192">
+<title>A customer aggregate and an order aggregate, each holding its own copy of the address</title>
+<text x="60" y="30" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" font-style="italic" fill="#7c1717">customer aggregate</text>
+<rect x="60" y="44" width="500" height="142" rx="8" fill="#f7f7f7" stroke="#333" stroke-width="2"/>
+<rect x="225.8" y="116" width="325.4" height="60" rx="4" fill="#fbe6d0"/>
+<text x="78" y="78" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" xml:space="preserve">{ _id: 58,</text>
+<text x="78" y="108" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" xml:space="preserve">  name: "Ann",</text>
+<text x="78" y="138" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" xml:space="preserve">  address: { street: "12 Main St",</text>
+<text x="78" y="168" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" xml:space="preserve">             city: "Boston" } }</text>
+<text x="680" y="30" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" font-style="italic" fill="#7c1717">order aggregate</text>
+<rect x="680" y="44" width="540" height="142" rx="8" fill="#f7f7f7" stroke="#333" stroke-width="2"/>
+<rect x="845.8" y="116" width="325.4" height="60" rx="4" fill="#fbe6d0"/>
+<text x="698" y="78" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" xml:space="preserve">{ _id: 77,</text>
+<text x="698" y="108" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" xml:space="preserve">  customer: { _id: 58, name: "Ann" },</text>
+<text x="698" y="138" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" xml:space="preserve">  ship_to: { street: "12 Main St",</text>
+<text x="698" y="168" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" xml:space="preserve">             city: "Boston" } }</text>
+</svg>
