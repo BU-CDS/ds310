@@ -18,7 +18,7 @@ format:
 ## The Rise of NoSQL
 
 :::: {.columns}
-::: {.column width="54%"}
+::: {.column width="60%"}
 - Beginning in the early 2000s, web-based applications increasingly needed to deal with massive amounts of:
     - data
     - traffic / queries
@@ -32,14 +32,14 @@ format:
     - can take advantage of cloud-based storage
 :::
 
-::: {.column width="46%"}
+::: {.column width="40%"}
 ![](images/L22-NoSQL1/cluster.svg){fig-alt="Three commodity machines, each with a CPU and a locally attached disk, connected by a high-bandwidth interconnect." width="100%"}
 :::
 ::::
 
 ## The Rise of NoSQL (cont.)
 
-- Distributing data and compuation can be effecitive, but there is a problem:  **Relational DBMSs do not scale well to large clusters.**
+- Distributing data and computation can be effective, but there is a problem:  **Relational DBMSs do not scale well to large clusters.**
    - A normalized database relies on joins to combine data from multiple tables.
       - Join queries are difficult to scale across a cluster.
       - Tables needed may be on different machines.
@@ -59,7 +59,7 @@ format:
 
 ::: {.fragment}
 ::: {style="margin-left: 4em;"}
-&#10132; noSQL
+&#10132; NoSQL
 :::
 :::
 
@@ -74,7 +74,7 @@ Typical characteristics of NoSQL DBMSs:
 - don't emphasize transactions
     - probably don't support atomic operations, or independence of operations
     - maybe don't even support consistency
-- do not enforce normalization - data can be structued in trees or other other forms
+- do not enforce normalization - data can be structured in trees or other forms
 - designed for use on clusters
     - good support for sharding/fragmentation and replication
 - either schema-less or using a flexible schema
@@ -110,13 +110,41 @@ Sadalage and Fowler, *NoSQL Distilled*\
 - often in-memory, including across multiple machines
 - example: memcached
 
+## Key-Value Stores: Example
+
+- A web site keeps each logged-in user's *session* in a key-value store.
+    - key: the session ID from the browser's cookie
+    - value: whatever the application chooses to store
+
+| key | value |
+|:----|:------|
+| `session:8f3a` | `{user: "alice", cart: [1041, 2203]}` |
+| `session:c71e` | `{user: "bob", cart: []}` |
+| `page:/home`   | `<html><body>Welcome ...` |
+
+- Every operation names a key:
+
+::: {.big-code}
+```text
+put("session:8f3a", '{user: "alice", cart: [1041, 2203]}')
+get("session:8f3a")       →  '{user: "alice", cart: [1041, 2203]}'
+delete("session:8f3a")
+```
+:::
+
+::: {.fragment}
+- To the DBMS, each value is just a string of bytes.
+    - *Which sessions have item 1041 in the cart?* can't be asked of the DBMS
+    - the application would have to get every pair and examine the values itself
+:::
+
 ## Document Databases
 
 - Also store key/value pairs
 - Unlike key-value stores, the value is *not* opaque.
     - it is a *document* containing semistructured data
     - it *can* be examined and used by the DBMS
-    - for example, documents can represented in JSON or BSON (binary JSON)
+    - for example, documents can be represented in JSON or BSON (binary JSON)
 - Queries:
     - can be based on the key (as in key/value stores)
     - more often, are based on the contents of the document
@@ -202,18 +230,27 @@ Sadalage and Fowler, *NoSQL Distilled*\
     - give each type of entity its own table, rather than grouping together entities/attributes that are accessed together
 :::
 
-## Aggregate Orientation (cont.)
+## Aggregate Orientation (cont.) {.tight-figs}
 
 - Example: data about customers
     - RDBMS: store a customer's address in only one table
         - use foreign keys in other tables that refer to the address
-    - aggregate-oriented system: store the full customer address in several places:
-        - customer aggregates
-        - order aggregates
-        - etc.
+
+![](images/L22-NoSQL1/agg-rdbms.svg){.nostretch fig-alt="Three relational tables, Orders, Customers and Addresses. The highlighted rows for one order are linked by foreign keys: the order refers to its customer and its shipping address, and the customer refers to the same address." width="90%" fig-align="center"}
+
+- Example (cont.):
+    - aggregate-oriented system: store the full customer address in several places
+        - customer aggregates, order aggregates, etc.
+
+![](images/L22-NoSQL1/agg-docs.svg){.nostretch fig-alt="Two JSON-style documents. The customer aggregate for Ann embeds her address. The order aggregate for order 77 embeds the customer's id and name and its own copy of the same address." width="90%" fig-align="center"}
+
+## Aggregate Orientation (cont.)
+
 - Benefits of an aggregate-based approach in a NoSQL store:
     - provides a unit for sharding across the cluster
     - allows us to get related data without needing to access many different nodes
+
+![](images/L22-NoSQL1/agg-shard.svg){.nostretch fig-alt="Six JSON-style customer aggregates, each with an embedded address and embedded orders, spread two per machine across three machines. A request to find customer 58 goes to the single machine that holds that aggregate." width="96%" fig-align="center"}
 
 ## Schemalessness
 
@@ -312,6 +349,9 @@ Sadalage and Fowler, *NoSQL Distilled*\
 - MongoDB actually uses BSON.
     - a binary representation of JSON
     - BSON = marshalled JSON!
+
+![](images/L22-NoSQL1/json-bson.svg){.nostretch fig-alt="The document with name Avatar and year 2009, shown first as 29 characters of JSON text and then as 32 BSON bytes: a 4-byte document size, then for each field a type byte, the field name, and the value (a string with its size, or a 32-bit integer), and a final end byte." width="96%" fig-align="center"}
+
 - BSON includes some additional types that are not part of JSON.
     - in particular, a type called ObjectID for unique id values.
 - Each MongoDB document is a BSON object.

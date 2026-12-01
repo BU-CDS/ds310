@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 262" width="1280" height="262" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24">
+<title>One order stored across three relational tables</title>
+<text x="40" y="38" font-style="italic" fill="#7c1717" font-size="26">Orders</text>
+<rect x="40" y="52" width="280" height="40" fill="#e8e8e8"/>
+<rect x="40" y="172" width="280" height="40" fill="#fbe6d0"/>
+<text x="80.0" y="80" text-anchor="middle" font-weight="bold">id</text>
+<text x="80.0" y="120" text-anchor="middle">75</text>
+<text x="80.0" y="160" text-anchor="middle">76</text>
+<text x="80.0" y="200" text-anchor="middle">77</text>
+<text x="180.0" y="80" text-anchor="middle" font-weight="bold">ship_to</text>
+<text x="180.0" y="120" text-anchor="middle">3</text>
+<text x="180.0" y="160" text-anchor="middle">4</text>
+<text x="180.0" y="200" text-anchor="middle">5</text>
+<line x1="120" y1="52" x2="120" y2="212" stroke="#888" stroke-width="1"/>
+<text x="280.0" y="80" text-anchor="middle" font-weight="bold">cust</text>
+<text x="280.0" y="120" text-anchor="middle">17</text>
+<text x="280.0" y="160" text-anchor="middle">42</text>
+<text x="280.0" y="200" text-anchor="middle">58</text>
+<line x1="240" y1="52" x2="240" y2="212" stroke="#888" stroke-width="1"/>
+<line x1="40" y1="92" x2="320" y2="92" stroke="#888" stroke-width="1"/>
+<line x1="40" y1="132" x2="320" y2="132" stroke="#888" stroke-width="1"/>
+<line x1="40" y1="172" x2="320" y2="172" stroke="#888" stroke-width="1"/>
+<rect x="40" y="52" width="280" height="160" fill="none" stroke="#333" stroke-width="2"/>
+<text x="450" y="38" font-style="italic" fill="#7c1717" font-size="26">Customers</text>
+<rect x="450" y="52" width="270" height="40" fill="#e8e8e8"/>
+<rect x="450" y="172" width="270" height="40" fill="#fbe6d0"/>
+<text x="490.0" y="80" text-anchor="middle" font-weight="bold">id</text>
+<text x="490.0" y="120" text-anchor="middle">17</text>
+<text x="490.0" y="160" text-anchor="middle">42</text>
+<text x="490.0" y="200" text-anchor="middle">58</text>
+<text x="585.0" y="80" text-anchor="middle" font-weight="bold">name</text>
+<text x="585.0" y="120" text-anchor="middle">Bo</text>
+<text x="585.0" y="160" text-anchor="middle">Cy</text>
+<text x="585.0" y="200" text-anchor="middle">Ann</text>
+<line x1="530" y1="52" x2="530" y2="212" stroke="#888" stroke-width="1"/>
+<text x="680.0" y="80" text-anchor="middle" font-weight="bold">addr</text>
+<text x="680.0" y="120" text-anchor="middle">3</text>
+<text x="680.0" y="160" text-anchor="middle">4</text>
+<text x="680.0" y="200" text-anchor="middle">5</text>
+<line x1="640" y1="52" x2="640" y2="212" stroke="#888" stroke-width="1"/>
+<line x1="450" y1="92" x2="720" y2="92" stroke="#888" stroke-width="1"/>
+<line x1="450" y1="132" x2="720" y2="132" stroke="#888" stroke-width="1"/>
+<line x1="450" y1="172" x2="720" y2="172" stroke="#888" stroke-width="1"/>
+<rect x="450" y="52" width="270" height="160" fill="none" stroke="#333" stroke-width="2"/>
+<text x="850" y="38" font-style="italic" fill="#7c1717" font-size="26">Addresses</text>
+<rect x="850" y="52" width="390" height="40" fill="#e8e8e8"/>
+<rect x="850" y="172" width="390" height="40" fill="#fbe6d0"/>
+<text x="885.0" y="80" text-anchor="middle" font-weight="bold">id</text>
+<text x="885.0" y="120" text-anchor="middle">3</text>
+<text x="885.0" y="160" text-anchor="middle">4</text>
+<text x="885.0" y="200" text-anchor="middle">5</text>
+<text x="1015.0" y="80" text-anchor="middle" font-weight="bold">street</text>
+<text x="1015.0" y="120" text-anchor="middle">9 Elm St</text>
+<text x="1015.0" y="160" text-anchor="middle">4 Oak Ave</text>
+<text x="1015.0" y="200" text-anchor="middle">12 Main St</text>
+<line x1="920" y1="52" x2="920" y2="212" stroke="#888" stroke-width="1"/>
+<text x="1175.0" y="80" text-anchor="middle" font-weight="bold">city</text>
+<text x="1175.0" y="120" text-anchor="middle">Salem</text>
+<text x="1175.0" y="160" text-anchor="middle">Lowell</text>
+<text x="1175.0" y="200" text-anchor="middle">Boston</text>
+<line x1="1110" y1="52" x2="1110" y2="212" stroke="#888" stroke-width="1"/>
+<line x1="850" y1="92" x2="1240" y2="92" stroke="#888" stroke-width="1"/>
+<line x1="850" y1="132" x2="1240" y2="132" stroke="#888" stroke-width="1"/>
+<line x1="850" y1="172" x2="1240" y2="172" stroke="#888" stroke-width="1"/>
+<rect x="850" y="52" width="390" height="160" fill="none" stroke="#333" stroke-width="2"/>
+<line x1="324" y1="192.0" x2="434" y2="192.0" stroke="#3a5fcd" stroke-width="3"/>
+<path d="M446,192.0 l-16,-8 v16 z" fill="#3a5fcd"/>
+<line x1="724" y1="192.0" x2="834" y2="192.0" stroke="#3a5fcd" stroke-width="3"/>
+<path d="M846,192.0 l-16,-8 v16 z" fill="#3a5fcd"/>
+<path d="M180,214 V236 Q180,248 192,248 H873 Q885,248 885,236 V226" fill="none" stroke="#3a5fcd" stroke-width="3"/>
+<path d="M885,214 l-8,16 h16 z" fill="#3a5fcd"/>
+<text x="532.5" y="240" text-anchor="middle" font-size="20" font-style="italic" fill="#3a5fcd">foreign keys</text>
+</svg>

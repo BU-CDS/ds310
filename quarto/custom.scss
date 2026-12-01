@@ -324,3 +324,10 @@ $presentation-h2-font-size: 1.6em;
 .reveal #inside-datacenter ul {
   font-size: 0.8em;
 }
+
+// Slide that stacks two figures between bullet lists: trim the gap Quarto
+// leaves under each figure so everything fits
+// (used by L22-NoSQL1.qmd, first "Aggregate Orientation (cont.)").
+.reveal .slides section.tight-figs .quarto-figure {
+  margin-bottom: 10px;
+}
