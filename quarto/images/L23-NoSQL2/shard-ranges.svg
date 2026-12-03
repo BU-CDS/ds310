@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 310" width="1280" height="310">
+<title>The movies collection divided among three shards by ranges of the shard key, year</title>
+<rect width="1280" height="310" fill="#fff"/>
+<rect x="30" y="10" width="396" height="290" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M30,48 v-30 a8,8 0 0 1 8,-8 h380 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="44" y="37" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">shard A:  year &lt; 1980</text>
+<rect x="42" y="60" width="372" height="108" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="56" y="91" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">{ name: "The Godfather",</text>
+<text x="56" y="121" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  year: 1972,</text>
+<text x="56" y="151" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  rating: "R" }</text>
+<rect x="42" y="180" width="372" height="108" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="56" y="211" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">{ name: "Star Wars",</text>
+<text x="56" y="241" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  year: 1977,</text>
+<text x="56" y="271" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  rating: "PG" }</text>
+<rect x="442" y="10" width="396" height="290" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M442,48 v-30 a8,8 0 0 1 8,-8 h380 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="456" y="37" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">shard B:  1980 ≤ year &lt; 2000</text>
+<rect x="454" y="60" width="372" height="108" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="468" y="91" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">{ name: "Titanic",</text>
+<text x="468" y="121" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  year: 1997,</text>
+<text x="468" y="151" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  rating: "PG-13" }</text>
+<rect x="454" y="180" width="372" height="108" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="468" y="211" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">{ name: "The Matrix",</text>
+<text x="468" y="241" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  year: 1999,</text>
+<text x="468" y="271" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  rating: "R" }</text>
+<rect x="854" y="10" width="396" height="290" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M854,48 v-30 a8,8 0 0 1 8,-8 h380 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="868" y="37" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">shard C:  year ≥ 2000</text>
+<rect x="866" y="60" width="372" height="108" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="880" y="91" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">{ name: "Gladiator",</text>
+<text x="880" y="121" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  year: 2000,</text>
+<text x="880" y="151" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  rating: "R" }</text>
+<rect x="866" y="180" width="372" height="108" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="880" y="211" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">{ name: "Avatar",</text>
+<text x="880" y="241" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  year: 2009,</text>
+<text x="880" y="271" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  rating: "PG-13" }</text>
+</svg>

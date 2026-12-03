@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 160" width="1280" height="160">
+<title>Four movies tested against rating R and runtime under 90; only the one that satisfies both conditions is selected</title>
+<rect width="1280" height="160" fill="#fff"/>
+<rect x="20.0" y="14" width="296" height="102" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="34.0" y="43" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#000" xml:space="preserve">name: "Gladiator"</text>
+<text x="34.0" y="71" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#000" xml:space="preserve">rating: "R"</text>
+<text x="34.0" y="99" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#000" xml:space="preserve">runtime: 155</text>
+<text x="294.0" y="71" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#3a5fcd" xml:space="preserve">✓</text>
+<text x="294.0" y="99" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#c00" xml:space="preserve">✗</text>
+<text x="168.0" y="146" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#777" xml:space="preserve">not selected</text>
+<rect x="334.7" y="14" width="296" height="102" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="348.7" y="43" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#000" xml:space="preserve">name: "Toy Story"</text>
+<text x="348.7" y="71" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#000" xml:space="preserve">rating: "G"</text>
+<text x="348.7" y="99" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#000" xml:space="preserve">runtime: 81</text>
+<text x="608.7" y="71" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#c00" xml:space="preserve">✗</text>
+<text x="608.7" y="99" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#3a5fcd" xml:space="preserve">✓</text>
+<text x="482.7" y="146" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#777" xml:space="preserve">not selected</text>
+<rect x="649.4" y="14" width="296" height="102" rx="6" fill="#fbe6d0" stroke="#cc6600" stroke-width="2.5"/>
+<text x="663.4" y="43" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#000" xml:space="preserve">name: "Borat"</text>
+<text x="663.4" y="71" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#000" xml:space="preserve">rating: "R"</text>
+<text x="663.4" y="99" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#000" xml:space="preserve">runtime: 84</text>
+<text x="923.4" y="71" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#3a5fcd" xml:space="preserve">✓</text>
+<text x="923.4" y="99" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#3a5fcd" xml:space="preserve">✓</text>
+<text x="797.4" y="146" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#cc6600" xml:space="preserve">both hold: selected</text>
+<rect x="964.0999999999999" y="14" width="296" height="102" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="978.0999999999999" y="43" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#000" xml:space="preserve">name: "Avatar"</text>
+<text x="978.0999999999999" y="71" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#000" xml:space="preserve">rating: "PG-13"</text>
+<text x="978.0999999999999" y="99" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#000" xml:space="preserve">runtime: 162</text>
+<text x="1238.1" y="71" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#c00" xml:space="preserve">✗</text>
+<text x="1238.1" y="99" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#c00" xml:space="preserve">✗</text>
+<text x="1112.1" y="146" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#777" xml:space="preserve">not selected</text>
+</svg>

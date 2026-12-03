@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 309" width="1280" height="309">
+<title>One 2013 movie document after each stage of the pipeline: matched, projected to movie and actor array, then unwound into one document per actor</title>
+<rect width="1280" height="309" fill="#fff"/>
+<rect x="20" y="10" width="380" height="255" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M20,48 v-30 a8,8 0 0 1 8,-8 h364 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="34" y="37" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">after $match</text>
+<rect x="32" y="60" width="356" height="193" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="46" y="86" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">{ _id: "1454468",</text>
+<text x="46" y="111" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">  name: "Gravity",</text>
+<text x="46" y="136" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">  year: 2013, rating: "PG-13",</text>
+<text x="46" y="161" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">  actors: [</text>
+<text x="46" y="186" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">   { …, name: "Sandra Bullock" },</text>
+<text x="46" y="211" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">   { …, name: "George Clooney" }</text>
+<text x="46" y="236" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">  ], … }</text>
+<line x1="406.0" y1="137.5" x2="428.0" y2="137.5" stroke="#1c3144" stroke-width="4"/>
+<path d="M444.0,137.5 L428.0,145.5 L428.0,129.5 z" fill="#1c3144"/>
+<rect x="450" y="10" width="380" height="255" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M450,48 v-30 a8,8 0 0 1 8,-8 h364 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="464" y="37" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">after $project</text>
+<rect x="462" y="60" width="356" height="93" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="476" y="86" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">{ movie: "Gravity",</text>
+<text x="476" y="111" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">  actor: [ "Sandra Bullock",</text>
+<text x="476" y="136" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">           "George Clooney" ] }</text>
+<line x1="836.0" y1="137.5" x2="858.0" y2="137.5" stroke="#1c3144" stroke-width="4"/>
+<path d="M874.0,137.5 L858.0,145.5 L858.0,129.5 z" fill="#1c3144"/>
+<rect x="880" y="10" width="380" height="255" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M880,48 v-30 a8,8 0 0 1 8,-8 h364 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="894" y="37" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">after $unwind</text>
+<rect x="892" y="60" width="356" height="68" rx="6" fill="#fbe6d0" stroke="#cc6600" stroke-width="2.5"/>
+<text x="906" y="86" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">{ movie: "Gravity",</text>
+<text x="906" y="111" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">  actor: "Sandra Bullock" }</text>
+<rect x="892" y="138" width="356" height="68" rx="6" fill="#fbe6d0" stroke="#cc6600" stroke-width="2.5"/>
+<text x="906" y="164" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">{ movie: "Gravity",</text>
+<text x="906" y="189" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#000" xml:space="preserve">  actor: "George Clooney" }</text>
+<text x="210.0" y="295" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-style="italic" fill="#555" xml:space="preserve">one document per 2013 movie</text>
+<text x="640.0" y="295" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-style="italic" fill="#555" xml:space="preserve">only the fields we asked for, renamed</text>
+<text x="1070.0" y="295" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-style="italic" fill="#cc6600" xml:space="preserve">one document per actor</text>
+</svg>

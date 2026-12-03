@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400">
+<title>A write reaches the primary but not yet the secondary, so a client reading from the secondary gets stale data</title>
+<rect width="1280" height="400" fill="#fff"/>
+<rect x="440" y="20" width="420" height="138" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M440,58 v-30 a8,8 0 0 1 8,-8 h404 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="454" y="47" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">primary</text>
+<rect x="454" y="70" width="392" height="78" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="468" y="101" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">{ name: "Avatar",</text>
+<text x="468" y="131" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  earnings_rank: 2 }</text>
+<rect x="440" y="240" width="420" height="138" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M440,278 v-30 a8,8 0 0 1 8,-8 h404 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="454" y="267" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">secondary</text>
+<rect x="454" y="290" width="392" height="78" rx="6" fill="#fbe6d0" stroke="#cc6600" stroke-width="2.5"/>
+<text x="468" y="321" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">{ name: "Avatar",</text>
+<text x="468" y="351" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#000" xml:space="preserve">  earnings_rank: 1 }</text>
+<rect x="20.0" y="62" width="340" height="54" rx="27.0" fill="#fff" stroke="#3a5fcd" stroke-width="2.5"/>
+<text x="190" y="96.7" text-anchor="middle" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#3a5fcd" xml:space="preserve">set earnings_rank: 2</text>
+<line x1="362.0" y1="89.0" x2="420.0" y2="89.0" stroke="#3a5fcd" stroke-width="3"/>
+<path d="M436.0,89.0 L420.0,97.0 L420.0,81.0 z" fill="#3a5fcd"/>
+<text x="190" y="48" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#3a5fcd" xml:space="preserve">client 1 writes</text>
+<rect x="20.0" y="282" width="340" height="54" rx="27.0" fill="#fff" stroke="#3a5fcd" stroke-width="2.5"/>
+<text x="190" y="316.0" text-anchor="middle" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#3a5fcd" xml:space="preserve">find({ name: "Avatar" })</text>
+<line x1="362.0" y1="309.0" x2="420.0" y2="309.0" stroke="#3a5fcd" stroke-width="3"/>
+<path d="M436.0,309.0 L420.0,317.0 L420.0,301.0 z" fill="#3a5fcd"/>
+<text x="190" y="268" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#3a5fcd" xml:space="preserve">client 2 reads from a secondary</text>
+<line x1="650.0" y1="160.0" x2="650.0" y2="220.0" stroke="#cc6600" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M650.0,236.0 L642.0,220.0 L658.0,220.0 z" fill="#cc6600"/>
+<text x="670" y="206" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#cc6600" xml:space="preserve">log entry not yet applied</text>
+<text x="885" y="95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-style="italic" fill="#3a5fcd" xml:space="preserve">latest value</text>
+<line x1="864.0" y1="309.0" x2="924.0" y2="309.0" stroke="#cc6600" stroke-width="3"/>
+<path d="M940.0,309.0 L924.0,317.0 L924.0,301.0 z" fill="#cc6600"/>
+<text x="955" y="292" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-style="italic" fill="#cc6600" xml:space="preserve">client 2 gets</text>
+<text x="955" y="322" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#cc6600" xml:space="preserve">earnings_rank: 1</text>
+<text x="955" y="352" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#cc6600" xml:space="preserve">stale data</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 350" width="1280" height="350">
+<title>A client sends writes to the primary of a replica set; log entries flow asynchronously to two secondaries</title>
+<rect width="1280" height="350" fill="#fff"/>
+<rect x="366" y="8" width="884" height="334" rx="14" fill="none" stroke="#888" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="384" y="38" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-style="italic" fill="#555" xml:space="preserve">replica set</text>
+<rect x="8.0" y="145" width="160" height="60" rx="30.0" fill="#fff" stroke="#1c3144" stroke-width="2.5"/>
+<text x="88" y="183.4" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" fill="#1c3144" xml:space="preserve">client</text>
+<line x1="170.0" y1="175.0" x2="360.0" y2="175.0" stroke="#3a5fcd" stroke-width="3"/>
+<path d="M376.0,175.0 L360.0,183.0 L360.0,167.0 z" fill="#3a5fcd"/>
+<text x="272" y="150" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#3a5fcd" xml:space="preserve">all writes</text>
+<text x="272" y="208" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#3a5fcd" xml:space="preserve">reads by default</text>
+<rect x="380" y="95" width="300" height="160" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M380,133 v-30 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="394" y="122" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">primary</text>
+<rect x="394" y="145" width="272" height="46" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="530.0" y="174" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" fill="#000" xml:space="preserve">documents</text>
+<rect x="394" y="201" width="272" height="46" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="530.0" y="230" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" fill="#000" xml:space="preserve">log</text>
+<rect x="930" y="22" width="300" height="148" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M930,60 v-30 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="944" y="49" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">secondary</text>
+<rect x="944" y="70" width="272" height="42" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="1080.0" y="95" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" fill="#000" xml:space="preserve">documents</text>
+<rect x="944" y="120" width="272" height="42" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="1080.0" y="145" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" fill="#000" xml:space="preserve">log</text>
+<rect x="930" y="186" width="300" height="148" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M930,224 v-30 a8,8 0 0 1 8,-8 h284 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="944" y="213" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">secondary</text>
+<rect x="944" y="234" width="272" height="42" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="1080.0" y="259" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" fill="#000" xml:space="preserve">documents</text>
+<rect x="944" y="284" width="272" height="42" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="1080.0" y="309" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" fill="#000" xml:space="preserve">log</text>
+<line x1="682.0" y1="150.0" x2="910.4" y2="99.5" stroke="#cc6600" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M926.0,96.0 L912.1,107.3 L908.6,91.6 z" fill="#cc6600"/>
+<line x1="682.0" y1="200.0" x2="910.5" y2="256.2" stroke="#cc6600" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M926.0,260.0 L908.6,263.9 L912.4,248.4 z" fill="#cc6600"/>
+<text x="812" y="172" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#cc6600" xml:space="preserve">log entries,</text>
+<text x="812" y="196" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#cc6600" xml:space="preserve">asynchronously</text>
+</svg>

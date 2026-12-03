@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 484" width="1280" height="484">
+<title>Selection keeps the R-rated documents of the movies collection; projection then keeps only the _id and name fields</title>
+<rect width="1280" height="484" fill="#fff"/>
+<rect x="15" y="10" width="290" height="464" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M15,48 v-30 a8,8 0 0 1 8,-8 h274 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="29" y="37" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">movies collection</text>
+<rect x="27" y="60" width="266" height="93" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="41" y="86" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">{ _id: "0499549",</text>
+<text x="41" y="111" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  name: "Avatar",</text>
+<text x="41" y="136" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  rating: "PG-13", … }</text>
+<rect x="27" y="163" width="266" height="93" rx="6" fill="#fbe6d0" stroke="#cc6600" stroke-width="2.5"/>
+<text x="41" y="189" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">{ _id: "0172495",</text>
+<text x="41" y="214" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  name: "Gladiator",</text>
+<text x="41" y="239" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  rating: "R", … }</text>
+<rect x="27" y="266" width="266" height="93" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="41" y="292" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">{ _id: "0317219",</text>
+<text x="41" y="317" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  name: "Cars",</text>
+<text x="41" y="342" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  rating: "G", … }</text>
+<rect x="27" y="369" width="266" height="93" rx="6" fill="#fbe6d0" stroke="#cc6600" stroke-width="2.5"/>
+<text x="41" y="395" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">{ _id: "0133093",</text>
+<text x="41" y="420" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  name: "The Matrix",</text>
+<text x="41" y="445" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  rating: "R", … }</text>
+<rect x="495" y="10" width="290" height="258" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M495,48 v-30 a8,8 0 0 1 8,-8 h274 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="509" y="37" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">selected documents</text>
+<rect x="507" y="60" width="266" height="93" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<rect x="539.7" y="71" width="157.7" height="23" rx="4" fill="#d6dff7"/>
+<rect x="539.7" y="96" width="190.2" height="23" rx="4" fill="#d6dff7"/>
+<text x="521" y="86" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">{ _id: "0172495",</text>
+<text x="521" y="111" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  name: "Gladiator",</text>
+<text x="521" y="136" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  rating: "R", … }</text>
+<rect x="507" y="163" width="266" height="93" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<rect x="539.7" y="174" width="157.7" height="23" rx="4" fill="#d6dff7"/>
+<rect x="539.7" y="199" width="201.0" height="23" rx="4" fill="#d6dff7"/>
+<text x="521" y="189" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">{ _id: "0133093",</text>
+<text x="521" y="214" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  name: "The Matrix",</text>
+<text x="521" y="239" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  rating: "R", … }</text>
+<rect x="975" y="10" width="290" height="208" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M975,48 v-30 a8,8 0 0 1 8,-8 h274 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="989" y="37" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">result</text>
+<rect x="987" y="60" width="266" height="68" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="1001" y="86" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">{ _id: "0172495",</text>
+<text x="1001" y="111" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  name: "Gladiator" }</text>
+<rect x="987" y="138" width="266" height="68" rx="6" fill="#fff" stroke="#888" stroke-width="1"/>
+<text x="1001" y="164" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">{ _id: "0133093",</text>
+<text x="1001" y="189" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#000" xml:space="preserve">  name: "The Matrix" }</text>
+<text x="400.0" y="92" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-style="italic" fill="#cc6600" xml:space="preserve">selection</text>
+<text x="400.0" y="122" text-anchor="middle" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#cc6600" xml:space="preserve">{ rating: "R" }</text>
+<line x1="317" y1="142" x2="465" y2="142" stroke="#cc6600" stroke-width="4"/>
+<path d="M483,142 L465,133.0 L465,151.0 z" fill="#cc6600"/>
+<text x="400.0" y="176" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#555" xml:space="preserve">which documents?</text>
+<text x="880.0" y="92" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-style="italic" fill="#3a5fcd" xml:space="preserve">projection</text>
+<text x="880.0" y="122" text-anchor="middle" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#3a5fcd" xml:space="preserve">{ name: 1 }</text>
+<line x1="797" y1="142" x2="945" y2="142" stroke="#3a5fcd" stroke-width="4"/>
+<path d="M963,142 L945,133.0 L945,151.0 z" fill="#3a5fcd"/>
+<text x="880.0" y="176" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#555" xml:space="preserve">which fields?</text>
+</svg>
