@@ -431,6 +431,7 @@ db.movies.find({ rating: "R" }, { genre: 0 })
     - all values of 0: specifying the fields to exclude
     - one exception: specify fields to include, and exclude `_id`
 
+<!-- Slide omitted (mongo-shell cursor iteration)
 ## Iterating Over the Results of a Query
 
 - db.*collection*.find() returns a cursor that can be used to iterate over the results of a query
@@ -453,6 +454,7 @@ cursor.forEach(printjson)
 
 
 ![](images/L23-NoSQL2/cursor.svg){.nostretch fig-alt="A long row of query results. The first twenty are printed automatically; the cursor marks where the next twenty begin, which are printed when you type it." width="96%" fig-align="center"}
+-->
 
 ## Aggregation
 
