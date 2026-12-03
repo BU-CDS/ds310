@@ -2419,7 +2419,7 @@
     "href": "index.html#distributed-nosql",
     "title": "DS310 — Data Mechanics",
     "section": "Distributed & NoSQL",
-    "text": "Distributed & NoSQL\n\nDistributed Databases and Replication, Part I\nDistributed Databases and Replication, Part II\nProcessing Distributed Data Using MapReduce\nNoSQL: Overview and a First Look at MongoDB\nNoSQL II: MongoDB Queries\nDistributed Atomicity and Group Commit"
+    "text": "Distributed & NoSQL\n\nDistributed Databases and Replication, Part I\nDistributed Databases and Replication, Part II\nProcessing Distributed Data Using MapReduce\nNoSQL: Overview and a First Look at MongoDB\nNoSQL II: MongoDB Queries and Replication\nDistributed Atomicity and Group Commit"
   },
   {
     "objectID": "L01-Intro-ER.html#data-mechanics-and-data-science",
@@ -4669,234 +4669,269 @@
     "text": "Example 2: Chaining Jobs (cont.)\n\nclass Lecture_Ex_2(MRJob):\n    def steps(self):\n        return [\n            MRStep(mapper = self.mapper_get_months,\n                   reducer = self.reducer_count_months),\n            MRStep(mapper = self.mapper_single_key,\n                   reducer = self.reducer_max)]\n\n    def mapper_get_months(self, _, line):\n        words = line.split(',')\n        year, month, day = words[2].split('-')\n        yield (month, 1)\n\n    def reducer_count_months(self, month, counts):\n        yield (month, sum(counts))\n\n    def mapper_single_key(self, month, counts):\n        yield (None, (counts, month))\n\n    def reducer_max(self, _, month_count_pairs):\n        yield max(month_count_pairs)\n\nif __name__ == '__main__':\n    Lecture_Ex_2.run()"
   },
   {
-    "objectID": "L23-NoSQL2.html#sample-movie-document",
-    "href": "L23-NoSQL2.html#sample-movie-document",
-    "title": "NoSQL II: Mongo DB Queries",
-    "section": "Sample Movie Document",
-    "text": "Sample Movie Document"
+    "objectID": "L23-NoSQL2.html#today-putting-mongodb-to-work",
+    "href": "L23-NoSQL2.html#today-putting-mongodb-to-work",
+    "title": "NoSQL II: MongoDB Queries and Replication",
+    "section": "Today: Putting MongoDB to Work",
+    "text": "Today: Putting MongoDB to Work\n\nLast time: why NoSQL arose, and how a document database models data\n\nwe designed a MongoDB version of our movie database: movies, people, oscars\n\n\n\n\nToday we use that design to answer two questions:\n\n\n\n\nHow do we query a document database?\n\nselection and projection with find(), compared with SQL\naggregation: single-purpose methods and the aggregation pipeline\n\n\n\n\n\nHow does MongoDB run on a cluster?\n\nreplication, read preferences, and consistency\nfailover and sharding\n\n\n\n\n\nGoal: you should be able to translate a simple SQL query into MongoDB, and explain what you give up when you read from a secondary."
   },
   {
-    "objectID": "L23-NoSQL2.html#sample-person-and-oscar-documents",
-    "href": "L23-NoSQL2.html#sample-person-and-oscar-documents",
-    "title": "NoSQL II: Mongo DB Queries",
-    "section": "Sample Person and Oscar Documents",
-    "text": "Sample Person and Oscar Documents"
+    "objectID": "L23-NoSQL2.html#recall-sample-movie-document",
+    "href": "L23-NoSQL2.html#recall-sample-movie-document",
+    "title": "NoSQL II: MongoDB Queries and Replication",
+    "section": "Recall: Sample Movie Document",
+    "text": "Recall: Sample Movie Document"
+  },
+  {
+    "objectID": "L23-NoSQL2.html#recall-sample-person-and-oscar-documents",
+    "href": "L23-NoSQL2.html#recall-sample-person-and-oscar-documents",
+    "title": "NoSQL II: MongoDB Queries and Replication",
+    "section": "Recall: Sample Person and Oscar Documents",
+    "text": "Recall: Sample Person and Oscar Documents"
   },
   {
     "objectID": "L23-NoSQL2.html#queries-in-mongodb",
     "href": "L23-NoSQL2.html#queries-in-mongodb",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Queries in MongoDB",
     "text": "Queries in MongoDB\n\nEach query can only access a single collection of documents.\nUse a method called db.collection.find()\n\ndb.collection.find(&lt;selection&gt;, &lt;projection&gt;)\n\n\ncollection is the name of the collection\n\n\n\n\n&lt;selection&gt; is an optional document that specifies one or more selection criteria\n\n\n\n\nomitting it (i.e., using an empty document {}) selects all documents in the collection\n\n\n\n\n&lt;projection&gt; is an optional document that specifies which fields should be returned\n\n\n\n\nomitting it gets all fields in the document\n\n\n\n\nExample: find the names of all R-rated movies:\n\ndb.movies.find({ rating: \"R\" }, { name: 1 })"
   },
   {
+    "objectID": "L23-NoSQL2.html#selection-and-projection",
+    "href": "L23-NoSQL2.html#selection-and-projection",
+    "title": "NoSQL II: MongoDB Queries and Replication",
+    "section": "Selection and Projection",
+    "text": "Selection and Projection\ndb.movies.find({ rating: \"R\" }, { name: 1 })\n\n\n\n\n\n\nThe selection document chooses which documents are returned; the projection document chooses which of their fields."
+  },
+  {
     "objectID": "L23-NoSQL2.html#comparison-with-sql",
     "href": "L23-NoSQL2.html#comparison-with-sql",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Comparison with SQL",
     "text": "Comparison with SQL\n\nExample: find the names and runtimes of all R-rated movies that were released in 2000."
   },
   {
     "objectID": "L23-NoSQL2.html#query-selection-criteria",
     "href": "L23-NoSQL2.html#query-selection-criteria",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Query Selection Criteria",
     "text": "Query Selection Criteria\ndb.collection.find(&lt;selection&gt;, &lt;projection&gt;)\n\nTo find documents that match a set of field values, use a selection document consisting of those name/value pairs (see previous example).\n\ndb.movies.find({ rating: \"R\", year: 2000 },\n               { name: 1, runtime: 1 })\n\n\nOperators for other types of comparisons:\n\n\n\n\nMongoDB\nSQL equivalent\n\n\n\n\n$gt, $gte\n&gt;, &gt;=\n\n\n$lt, $lte\n&lt;, &lt;=\n\n\n$ne\n!=\n\n\n\n\nExample: find all movies with an earnings rank &lt;= 200\n\ndb.movies.find({ earnings_rank: { $lte: 200 }})\n\nNote that the operator is the field name of a subdocument."
   },
   {
     "objectID": "L23-NoSQL2.html#query-selection-criteria-cont.",
     "href": "L23-NoSQL2.html#query-selection-criteria-cont.",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Query Selection Criteria (cont.)",
-    "text": "Query Selection Criteria (cont.)\n\nLogical operators: $and, $or, $not, $nor\n\ntake an array of selection subdocuments\nexample: find all movies rated R or PG-13:\n\n\ndb.movies.find({ $or: [ { rating: \"R\" },\n                        { rating: \"PG-13\" }\n                      ]\n               })\n\n\nexample: find all movies except those rated R or PG-13:\n\ndb.movies.find({ $nor: [ { rating: \"R\" },\n                         { rating: \"PG-13\" }\n                       ]\n               })"
+    "text": "Query Selection Criteria (cont.)\n\nLogical operators: $and, $or, $nor\n\ntake an array of selection subdocuments\nexample: find all movies rated R or PG-13:\n\n\ndb.movies.find({ $or: [ { rating: \"R\" },\n                        { rating: \"PG-13\" }\n                      ]\n               })\n\n\nexample: find all movies except those rated R or PG-13:\n\ndb.movies.find({ $nor: [ { rating: \"R\" },\n                         { rating: \"PG-13\" }\n                       ]\n               })\n\n\n\n$not is different: it negates a single operator subdocument.\n\nexample: { runtime: { $not: { $lt: 90 } } }"
   },
   {
     "objectID": "L23-NoSQL2.html#query-selection-criteria-cont.-1",
     "href": "L23-NoSQL2.html#query-selection-criteria-cont.-1",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Query Selection Criteria (cont.)",
-    "text": "Query Selection Criteria (cont.)\n\nTo test for set-membership or lack thereof: $in, $nin\n\nexample: find all movies rated R or PG-13:\n\n\ndb.movies.find({ rating: { $in: [\"R\", \"PG-13\"] }\n              })\n\n\nexample: find all movies except those rated R or PG-13:\n\n\ndb.movies.find({ rating: { $nin: [\"R\", \"PG-13\"] }\n              })\n\n\nnote: $in/$nin is generally more efficient than $or/$nor\n\n\n\n\nTo test for the presence/absence of a field: $exists\n\nexample: find all movies with an earnings rank:\n\n\ndb.movies.find({ earnings_rank: { $exists: true }})\n\n\n\nexample: find all movies without an earnings rank:\n\ndb.movies.find({ earnings_rank: { $exists: false }})"
+    "text": "Query Selection Criteria (cont.)\n\nTo test for set-membership or lack thereof: $in, $nin\n\nexample: find all movies rated R or PG-13:\n\n\ndb.movies.find({ rating: { $in: [\"R\", \"PG-13\"] }\n              })\n\n\nexample: find all movies except those rated R or PG-13:\n\ndb.movies.find({ rating: { $nin: [\"R\", \"PG-13\"] }\n              })\n\n\n\nnote: $in/$nin is generally more efficient than $or/$nor\n\n\n\n\nTo test for the presence/absence of a field: $exists\n\nexample: find all movies with an earnings rank:\n\n\ndb.movies.find({ earnings_rank: { $exists: true }})\n\n\n\nexample: find all movies without an earnings rank:\n\ndb.movies.find({ earnings_rank: { $exists: false }})"
   },
   {
     "objectID": "L23-NoSQL2.html#logical-and",
     "href": "L23-NoSQL2.html#logical-and",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Logical AND",
     "text": "Logical AND\n\nYou get an implicit logical AND by simply specifying a list of fields.\n\nrecall our previous example:\n\n\ndb.movies.find({ rating: \"R\", year: 2000 })\n\n\nexample: find all R-rated movies shorter than 90 minutes:\n\n\ndb.movies.find({ rating: \"R\",\n                 runtime: { $lt: 90 }\n               })"
   },
   {
     "objectID": "L23-NoSQL2.html#logical-and-cont.",
     "href": "L23-NoSQL2.html#logical-and-cont.",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Logical AND (cont.)",
-    "text": "Logical AND (cont.)\n\n$and is needed if the subconditions involve the same field\n\ncan’t have duplicate field names in a given document\n\nExample: find all Oscars given in the 1990s.\n\nthe following would not work:\n\n\ndb.oscars.find({ year: { $gte: 1990 },\n                 year: { $lte: 1999 }\n               })\n\n\none option that would work:\n\n\ndb.oscars.find({ $and: [ { year: { $gte: 1990 } },\n                         { year: { $lte: 1999 } } ]\n               })\n\n\nanother option: use an implicit AND on the operator subdocs:\n\n\ndb.oscars.find({ year: { $gte: 1990, $lte: 1999 }\n               })"
+    "text": "Logical AND (cont.)\n\n$and is needed if the subconditions involve the same field\n\ncan’t have duplicate field names in a given document\n\nExample: find all Oscars given in the 1990s.\n\nthe following would not work:\n\n\ndb.oscars.find({ year: { $gte: 1990 },\n                 year: { $lte: 1999 }\n               })\n\n\nno error, but the second year replaces the first, so we get every Oscar through 1999\n\n\n\n\none option that would work:\n\n\ndb.oscars.find({ $and: [ { year: { $gte: 1990 } },\n                         { year: { $lte: 1999 } } ]\n               })\n\n\nanother option: use an implicit AND on the operator subdocs:\n\n\ndb.oscars.find({ year: { $gte: 1990, $lte: 1999 }\n               })"
   },
   {
     "objectID": "L23-NoSQL2.html#pattern-matching",
     "href": "L23-NoSQL2.html#pattern-matching",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Pattern Matching",
-    "text": "Pattern Matching\n\nUse a pattern surrounded with //\n\nexample: find all people born in Boston\n\n\ndb.people.find({ pob: /Boston,/ })\n\nCan use a * wildcard character to indicate 0 or more characters.\n\nequivalent to % in SQL\n\nYou get a * wildcard by default on either end of the pattern.\n\nexample: /Boston,/ is the same as /*Boston,*/\nuse: ^ to match the beginning of the value, $ to match the end of the value\n\n/Boston,/ would match “South Boston, Mass”\n/^Boston,/ would not, because the ^ indicates “Boston” must be at the start of the value"
+    "text": "Pattern Matching\n\nUse a regular expression surrounded with //\n\nexample: find all people born in Boston\n\n\ndb.people.find({ pob: /Boston,/ })\n\nA pattern matches if it occurs anywhere in the value.\n\nno wildcards are needed at either end\nequivalent to LIKE '%Boston,%' in SQL\n\nUse ^ to match the beginning of the value, $ to match the end of the value\n\n/Boston,/ would match “South Boston, Mass”\n/^Boston,/ would not, because the ^ indicates “Boston” must be at the start of the value\n\nWithin a pattern:\n\n. matches any single character (like _ in SQL)\n.* matches 0 or more characters (like % in SQL)\nexample: /^Boston,.*USA$/"
   },
   {
     "objectID": "L23-NoSQL2.html#queries-on-arrayssubdocuments",
     "href": "L23-NoSQL2.html#queries-on-arrayssubdocuments",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Queries on Arrays/Subdocuments",
-    "text": "Queries on Arrays/Subdocuments\n\nIf a field has an array type\n\ndb.collection.find( { arrayField: val } )\nfinds all documents in which val is at least one of the elements in the array associated with arrayField\n\nExample: suppose that we stored a movie’s genres as an array:\n\n{ _id: \"0317219\", name: \"Cars\", year: 2006,\n  rating: \"G\", runtime: 124, earnings_rank: 80,\n  genre: [\"N\", \"C\", \"F\"], ...}\n\n\nto find all animated movies – ones with a genre of “N”:\n\n\ndb.movies.find( { genre: \"N\"} )\n\nGiven that we actually store the genres as a single string (e.g., “NCF”), how would we find animated movies?\n\ndb.movies.find( { genre: /N/ } )"
+    "text": "Queries on Arrays/Subdocuments\n\nIf a field has an array type\n\ndb.collection.find( { arrayField: val } )\nfinds all documents in which val is at least one of the elements in the array associated with arrayField\n\nExample: suppose that we stored a movie’s genres as an array:\n\n{ _id: \"0317219\", name: \"Cars\", year: 2006,\n  rating: \"G\", runtime: 124, earnings_rank: 80,\n  genre: [\"N\", \"C\", \"F\"], ...}\n\n\nto find all animated movies – ones with a genre of “N”:\n\n\ndb.movies.find( { genre: \"N\"} )\n\nGiven that we actually store the genres as a single string (e.g., “NCF”), how would we find animated movies?\n\n\ndb.movies.find( { genre: /N/ } )"
   },
   {
     "objectID": "L23-NoSQL2.html#queries-on-arrayssubdocuments-cont.",
     "href": "L23-NoSQL2.html#queries-on-arrayssubdocuments-cont.",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Queries on Arrays/Subdocuments (cont.)",
     "text": "Queries on Arrays/Subdocuments (cont.)\n\nUse dot notation to access fields within a subdocument, or within an array of subdocuments:\n\nexample: find all Oscars won by the movie Gladiator:\n\n\n&gt; db.oscars.find( { \"movie.name\": \"Gladiator\" } )\n{ _id: &lt;ObjectID1&gt;, year: 2001,\n  type: \"BEST-PICTURE\",\n  movie: { id: \"0172495\",\n           name: \"Gladiator\" }}\n{ _id: &lt;ObjectID2&gt;, year: 2001,\n  type: \"BEST-ACTOR\",\n  movie: { id: \"0172495\",\n           name: \"Gladiator\" },\n  person: { id: \"0000128\",\n            name: \"Russell Crowe\" }}\n\nNote: When using dot notation, the field name must be surrounded by quotes."
   },
   {
     "objectID": "L23-NoSQL2.html#queries-on-arrayssubdocuments-cont.-1",
     "href": "L23-NoSQL2.html#queries-on-arrayssubdocuments-cont.-1",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Queries on Arrays/Subdocuments (cont.)",
-    "text": "Queries on Arrays/Subdocuments (cont.)\n\nexample: find all movies in which Tom Hanks has acted:\n\n&gt; db.movies.find( { \"actors.name\": \"Tom Hanks\"} )\n{ _id: \"0107818\", name: \"Philadelphia\", year: 1993,\n  rating: \"PG-13\", runtime: 125, genre: \"D\"\n  actors: [ { id: \"0000158\",\n              name: \"Tom Hanks\" },\n            { id: \"0000243\",\n              name: \"Denzel Washington\" },\n            ...\n          ],\n  directors: [ { id: \"0001129\",\n                 name: \"Jonathan Demme\" } ]\n}\n{ _id: \"0109830\", name: \"Forrest Gump\", year: 1994,\n  rating: \"PG-13\", runtime: 142, genre: \"CD\"\n  actors: [ { id: \"0000158\",\n              name: \"Tom Hanks\" },\n            ..."
+    "text": "Queries on Arrays/Subdocuments (cont.)\n\nexample: find all movies in which Tom Hanks has acted:\n\n&gt; db.movies.find( { \"actors.name\": \"Tom Hanks\"} )\n{ _id: \"0107818\", name: \"Philadelphia\", year: 1993,\n  rating: \"PG-13\", runtime: 125, genre: \"D\",\n  actors: [ { id: \"0000158\",\n              name: \"Tom Hanks\" },\n            { id: \"0000243\",\n              name: \"Denzel Washington\" },\n            ...\n          ],\n  directors: [ { id: \"0001129\",\n                 name: \"Jonathan Demme\" } ]\n}\n{ _id: \"0109830\", name: \"Forrest Gump\", year: 1994,\n  rating: \"PG-13\", runtime: 142, genre: \"CD\",\n  actors: [ { id: \"0000158\",\n              name: \"Tom Hanks\" },\n            ..."
   },
   {
     "objectID": "L23-NoSQL2.html#projections",
     "href": "L23-NoSQL2.html#projections",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Projections",
     "text": "Projections\ndb.collection.find(&lt;selection&gt;, &lt;projection&gt;)\n\nThe projection document is a list of fieldname:value pairs:\n\na value of 1 indicates the field should be included\na value of 0 indicates the field should be excluded\n\nRecall our previous example:\n\ndb.movies.find({ rating: \"R\", year: 2000 },\n               { name: 1, runtime: 1 })\n\nExample: find all info. about R-rated movies except their genres:\n\ndb.movies.find({ rating: \"R\" }, { genre: 0 })"
   },
   {
     "objectID": "L23-NoSQL2.html#projections-cont.",
     "href": "L23-NoSQL2.html#projections-cont.",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Projections (cont.)",
     "text": "Projections (cont.)\n\nThe _id field is returned unless you explicitly exclude it.\n\n&gt; db.movies.find({ rating: \"R\", year: 2011 },\n                 { name: 1 })\n{ \"_id\" : \"1411697\", \"name\" : \"The Hangover Part II\" }\n{ \"_id\" : \"1478338\", \"name\" : \"Bridesmaids\" }\n{ \"_id\" : \"1532503\", \"name\" : \"Beginners\" }\n\n&gt; db.movies.find({ rating: \"R\", year: 2011 },\n                 { name: 1, _id: 0 })\n{ \"name\" : \"The Hangover Part II\" }\n{ \"name\" : \"Bridesmaids\" }\n{ \"name\" : \"Beginners\" }\n\nA given projection should either have:\n\nall values of 1: specifying the fields to include\nall values of 0: specifying the fields to exclude\none exception: specify fields to include, and exclude _id"
   },
   {
     "objectID": "L23-NoSQL2.html#iterating-over-the-results-of-a-query",
     "href": "L23-NoSQL2.html#iterating-over-the-results-of-a-query",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Iterating Over the Results of a Query",
     "text": "Iterating Over the Results of a Query\n\ndb.collection.find() returns a cursor that can be used to iterate over the results of a query\nIn the MongoDB shell, if you don’t assign the cursor to a variable, it will automatically be used to print up to 20 results.\n\nif more than 20, use the command it to continue the iteration\n\nAnother way to view all of the result documents:\n\nassign the cursor to a variable:\n\n\nvar cursor = db.movies.find({ year: 2000 })\n\n\nuse the following method call to print each result document in JSON:\n\n\ncursor.forEach(printjson)"
   },
   {
     "objectID": "L23-NoSQL2.html#aggregation",
     "href": "L23-NoSQL2.html#aggregation",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Aggregation",
-    "text": "Aggregation\n\nRecall the aggregate operators in SQL: AVG(), SUM(), etc.\nMore generally, aggregation involves computing a result from a collection of data.\nMongoDB supports several approaches to aggregation:\n\nsingle-purpose aggregation methods\nan aggregation pipeline\nmap-reduce"
+    "text": "Aggregation\n\nRecall the aggregate operators in SQL: AVG(), SUM(), etc.\nMore generally, aggregation involves computing a result from a collection of data.\nMongoDB supports several approaches to aggregation:\n\nsingle-purpose aggregation methods\nan aggregation pipeline"
   },
   {
     "objectID": "L23-NoSQL2.html#single-purpose-aggregation-methods",
     "href": "L23-NoSQL2.html#single-purpose-aggregation-methods",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Single-Purpose Aggregation Methods",
-    "text": "Single-Purpose Aggregation Methods\n\ndb.collection.count(&lt;selection&gt;)\n\nreturns the number of documents in the collection that satisfy the specified selection document\nex: how many R-rated movies are shorter than 90 minutes?\n\n\ndb.movies.count({ rating: \"R\",\n                  runtime: { $lt: 90 }})\n\ndb.collection.distinct(&lt;field&gt;, &lt;selection&gt;)\n\nreturns an array with the distinct values of the specified field in documents that satisfy the specified selection document\nif omit the selection, get all distinct values of that field\nex: which actors have been in one or more of the top 10 grossing movies?\n\n\ndb.movies.distinct(\"actors.name\",\n                   { earnings_rank: { $lte: 10 }}\n                  )"
+    "text": "Single-Purpose Aggregation Methods\n\ndb.collection.countDocuments(&lt;selection&gt;)\n\nreturns the number of documents in the collection that satisfy the specified selection document\nreplaces the older count() method, which is deprecated\nex: how many R-rated movies are shorter than 90 minutes?\n\n\ndb.movies.countDocuments({ rating: \"R\",\n                           runtime: { $lt: 90 }})\n\ndb.collection.distinct(&lt;field&gt;, &lt;selection&gt;)\n\nreturns an array with the distinct values of the specified field in documents that satisfy the specified selection document\nif omit the selection, get all distinct values of that field\nex: which actors have been in one or more of the top 10 grossing movies?\n\n\ndb.movies.distinct(\"actors.name\",\n                   { earnings_rank: { $lte: 10 }}\n                  )"
   },
   {
     "objectID": "L23-NoSQL2.html#aggregation-pipeline",
     "href": "L23-NoSQL2.html#aggregation-pipeline",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Aggregation Pipeline",
-    "text": "Aggregation Pipeline\n\nA more general-purpose and flexible approach to aggregation is to use a pipeline of aggregation operations.\nEach stage of the pipeline:\n\ntakes a set of documents as input\napplies a pipeline operator to those documents, which transforms / filters / aggregates them in some way\nproduces a new set of documents as output\n\n\ndb.collection.aggregate(\n  { &lt;pipeline-op1&gt;: &lt;pipeline-expression1&gt; },\n  { &lt;pipeline-op2&gt;: &lt;pipeline-expression2&gt; },\n  ...,\n  { &lt;pipeline-opN&gt;: &lt;pipeline-expressionN&gt; })"
+    "text": "Aggregation Pipeline\n\nA more general-purpose and flexible approach to aggregation is to use a pipeline of aggregation operations.\n\nthe stages are passed to aggregate() as an array\n\nEach stage of the pipeline:\n\ntakes a set of documents as input\napplies a pipeline operator to those documents, which transforms / filters / aggregates them in some way\nproduces a new set of documents as output\n\n\ndb.collection.aggregate([\n  { &lt;pipeline-op1&gt;: &lt;pipeline-expression1&gt; },\n  { &lt;pipeline-op2&gt;: &lt;pipeline-expression2&gt; },\n  ...,\n  { &lt;pipeline-opN&gt;: &lt;pipeline-expressionN&gt; } ])"
   },
   {
     "objectID": "L23-NoSQL2.html#aggregation-pipeline-example",
     "href": "L23-NoSQL2.html#aggregation-pipeline-example",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Aggregation Pipeline Example",
-    "text": "Aggregation Pipeline Example\ndb.orders.aggregate(\n { $match: { status: \"A\" } },\n { $group: { _id: \"$cust_id\", total: { $sum: \"$amount\"} } }\n)"
+    "text": "Aggregation Pipeline Example\ndb.orders.aggregate([\n { $match: { status: \"A\" } },\n { $group: { _id: \"$cust_id\", total: { $sum: \"$amount\"} } }\n])"
   },
   {
     "objectID": "L23-NoSQL2.html#pipeline-operators",
     "href": "L23-NoSQL2.html#pipeline-operators",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Pipeline Operators",
-    "text": "Pipeline Operators\n\n$project – include, exclude, rename, or create fields\n\nExample of a single-stage pipeline using $project:\n\n\ndb.people.aggregate(\n    { $project: {\n          name: 1,\n          whereBorn: \"$pob\",\n          yearBorn: { $substr: [\"$dob\", 0, 4] }\n      }\n    })\n\n\nfor each document in the people collection, extracts:\n\n\n\n\nname (1 = include, as in earlier projection documents)\n\n\n\n\npob, which is renamed whereBorn\n\n\n\n\na new field called yearBorn, which is derived from the existing dob values (yyyy-m-d → yyyy)\n\n\n\n\nthe _id field, because we didn’t exclude it\n\n\n\n\nnote: use $ before a field name to obtain its value"
+    "text": "Pipeline Operators\n\n$project – include, exclude, rename, or create fields\n\nExample of a single-stage pipeline using $project:\n\n\ndb.people.aggregate([\n    { $project: {\n          name: 1,\n          whereBorn: \"$pob\",\n          yearBorn: { $substrCP: [\"$dob\", 0, 4] }\n      }\n    } ])\n\n\nfor each document in the people collection, extracts:\n\n\n\n\nname (1 = include, as in earlier projection documents)\n\n\n\n\npob, which is renamed whereBorn\n\n\n\n\na new field called yearBorn, which is derived from the existing dob values (yyyy-m-d → yyyy)\n\n\n\n\nthe _id field, because we didn’t exclude it\n\n\n\n\nnote: use $ before a field name to obtain its value"
   },
   {
     "objectID": "L23-NoSQL2.html#pipeline-operators-cont.",
     "href": "L23-NoSQL2.html#pipeline-operators-cont.",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Pipeline Operators (cont.)",
-    "text": "Pipeline Operators (cont.)\n\n$group – like GROUP BY in SQL\n\n$group: { _id: &lt;field or fields to group by&gt;,\n          &lt;computed-field-1&gt;,\n          ..., &lt;computed-field-N&gt; }\n\n\nexample: compute the number of movies with each rating\n\ndb.movies.aggregate(\n    { $group: { _id: \"$rating\",\n                numMovies: { $sum: 1 }\n              } } )\n\n\n\n{ $sum: 1 } is equivalent to COUNT(*) in SQL\n\nfor each document in a given subgroup, adds 1 to that subgroup’s value of the computed field\n\n\n\n\n\ncan also sum values of a specific field (see earlier slide)\n\n\n\n\n$sum is one example of an accumulator\nothers include: $min, $max, $avg, $addToSet"
+    "text": "Pipeline Operators (cont.)\n\n$group – like GROUP BY in SQL\n\n$group: { _id: &lt;field or fields to group by&gt;,\n          &lt;computed-field-1&gt;,\n          ..., &lt;computed-field-N&gt; }\n\n\nexample: compute the number of movies with each rating\n\ndb.movies.aggregate([\n    { $group: { _id: \"$rating\",\n                numMovies: { $sum: 1 }\n              } } ])\n\n\n\n{ $sum: 1 } is equivalent to COUNT(*) in SQL\n\nfor each document in a given subgroup, adds 1 to that subgroup’s value of the computed field\n\n\n\n\n\ncan also sum values of a specific field (see earlier slide)\n\n\n\n\n$sum is one example of an accumulator\nothers include: $min, $max, $avg, $addToSet"
   },
   {
     "objectID": "L23-NoSQL2.html#pipeline-operators-cont.-1",
     "href": "L23-NoSQL2.html#pipeline-operators-cont.-1",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Pipeline Operators (cont.)",
-    "text": "Pipeline Operators (cont.)\n\n$match – selects documents according to some criteria\n\n$match: &lt;selection&gt;\n\n\nwhere &lt;selection&gt; has identical syntax to the selection documents used by db.collection.find()\n\n\n\n\nothers include:\n\n$unwind (see next example)\n$limit\n$sort\n$geoNear\n\nSee the MongoDB manual for more detail:\n\ndocs.mongodb.org/manual/reference/operator/aggregation"
+    "text": "Pipeline Operators (cont.)\n\n$match – selects documents according to some criteria\n\n$match: &lt;selection&gt;\n\n\nwhere &lt;selection&gt; has identical syntax to the selection documents used by db.collection.find()\n\n\n\n\nothers include:\n\n$unwind (see next example)\n$limit\n$sort\n$geoNear\n\nSee the MongoDB manual for more detail:\n\nmongodb.com/docs/manual/reference/operator/aggregation"
   },
   {
     "objectID": "L23-NoSQL2.html#example-of-a-three-stage-pipeline",
     "href": "L23-NoSQL2.html#example-of-a-three-stage-pipeline",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Example of a Three-Stage Pipeline",
-    "text": "Example of a Three-Stage Pipeline\n\n\n\n\n\n\n\nWhat does each stage do?\n\n\n\n$match: select movies released in 2013\n\n\n\n\n$project: for each such movie, create a document with:\n\nno _id field\nthe name field of the movie, but renamed movie\nthe names of the actors (an array), as a field named actor\n\n\n\n\n\n$unwind: turn each movie’s document into a set of documents, one for each actor in the array of actors"
+    "text": "Example of a Three-Stage Pipeline\ndb.movies.aggregate([\n   { $match: { year: 2013 }},\n   { $project: { _id: 0,\n                 movie: \"$name\",\n                 actor: \"$actors.name\" } },\n   { $unwind: \"$actor\" }\n])\n\nWhat does each stage do?\n\n\n\n$match: select movies released in 2013\n\n\n\n\n$project: for each such movie, create a document with:\n\nno _id field\nthe name field of the movie, but renamed movie\nthe names of the actors (an array), as a field named actor\n\n\n\n\n\n$unwind: turn each movie’s document into a set of documents, one for each actor in the array of actors"
   },
   {
-    "objectID": "L23-NoSQL2.html#map-reduce",
-    "href": "L23-NoSQL2.html#map-reduce",
-    "title": "NoSQL II: Mongo DB Queries",
-    "section": "Map-Reduce",
-    "text": "Map-Reduce\n\nMongoDB includes support for map-reduce.\n\nalso defines a pipeline, but it’s more flexible\n\nexample: allows for user-defined pipeline functions\n\nin MongoDB, this can be less efficient than the pipeline operators for many types of aggregation\ndeprecated in the latest version\ninstead, have added pipeline operators that allow for more flexibility"
+    "objectID": "L23-NoSQL2.html#example-of-a-three-stage-pipeline-cont.",
+    "href": "L23-NoSQL2.html#example-of-a-three-stage-pipeline-cont.",
+    "title": "NoSQL II: MongoDB Queries and Replication",
+    "section": "Example of a Three-Stage Pipeline (cont.)",
+    "text": "Example of a Three-Stage Pipeline (cont.)\n\nHere is what one movie from 2013 looks like after each stage:\n\n\n\n\n\n\n\nWhy unwind? Once there is one document per actor, a later $group stage can group by actor.\n\nfor example, to count the 2013 movies that each actor appeared in"
   },
   {
     "objectID": "L23-NoSQL2.html#recall-types-of-replication",
     "href": "L23-NoSQL2.html#recall-types-of-replication",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Recall: Types of Replication",
-    "text": "Recall: Types of Replication\n\nSynchronous replication: transactions are guaranteed to see the most up-to-date value of an item.\n\nread-any, write-all\nvoting\ncan be too slow in some situations\n\nAsynchronous replication: transactions may not see the most up-to-date value.\n\nprimary-site\npeer-to-peer"
+    "text": "Recall: Types of Replication\n\n\n\nSo far: queries against a single MongoDB server. Now: how MongoDB runs on a cluster.\nSynchronous replication: transactions are guaranteed to see the most up-to-date value of an item.\n\nread-any, write-all\nvoting\ncan be too slow in some situations\n\nAsynchronous replication: transactions may not see the most up-to-date value.\n\nprimary-site\npeer-to-peer"
   },
   {
     "objectID": "L23-NoSQL2.html#replication-in-mongodb",
     "href": "L23-NoSQL2.html#replication-in-mongodb",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Replication in MongoDB",
-    "text": "Replication in MongoDB\n\nMongoDB uses primary-site replication.\n\none replica is designated the primary or master replica\nall writes go to it\nthe other replicas (the secondaries) can only be read\nchanges to the primary are propagated asynchronously to the secondaries\n\nA replica set is a group of MongoDB server processes that host the same set of documents."
+    "text": "Replication in MongoDB\n\nMongoDB uses primary-site replication.\n\none replica is designated the primary replica\nall writes go to it\nthe other replicas (the secondaries) can only be read\nchanges to the primary are propagated asynchronously to the secondaries\n\nA replica set is a group of MongoDB server processes that host the same set of documents."
   },
   {
     "objectID": "L23-NoSQL2.html#replication-and-reads",
     "href": "L23-NoSQL2.html#replication-and-reads",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Replication and Reads",
     "text": "Replication and Reads\n\nBy default, reads in MongoDB also go to the primary.\n\nguarantees that clients see the most recent version\neliminates the performance gains that replication can give\n\n\n\n\nFor performance reasons, clients can specify a different read preference."
   },
   {
     "objectID": "L23-NoSQL2.html#reads-and-consistency",
     "href": "L23-NoSQL2.html#reads-and-consistency",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Reads and Consistency",
     "text": "Reads and Consistency\n\nEarlier in the semester, we used the term consistency in the context of transactions (the C in ACID).\nIn the context of a distributed database, consistency has a somewhat different meaning.\n\nused to specify whether reads reflect prior writes\n\nStrict consistency:\n\nreads always reflect prior writes\nget the most up-to-date value\n\nEventual consistency:\n\nreads may not immediately reflect prior writes\n\nmay get stale data\n\ngiven enough time, reads will eventually reflect prior writes"
   },
   {
     "objectID": "L23-NoSQL2.html#reads-and-consistency-cont.",
     "href": "L23-NoSQL2.html#reads-and-consistency-cont.",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Reads and Consistency (cont.)",
     "text": "Reads and Consistency (cont.)\n\nBy default, MongoDB provides strict consistency.\n\nreading from the primary gives you the latest value\n\nReads with non-primary read preferences provide eventual consistency (unless you take special steps).\n\na secondary may not yet have the latest value, but it will eventually get it\nin the meantime, a given read may get stale data"
   },
   {
     "objectID": "L23-NoSQL2.html#more-detail-about-writes",
     "href": "L23-NoSQL2.html#more-detail-about-writes",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "More Detail About Writes",
-    "text": "More Detail About Writes\n\nAll writes go to the primary.\nAfter applying a write, the primary also logs it.\nCopies of the log are periodically sent to the secondaries, which apply the writes to their replicas.\nTo provide increased consistency for clients reading from secondaries, specify a special write concern value.\n\nallows you to specify the number of replica-set members that must acknowledge the write before the write operation returns to the client"
+    "text": "More Detail About Writes\n\nAll writes go to the primary.\nAfter applying a write, the primary also logs it.\nThe secondaries continuously copy new entries from the primary’s log and apply those writes to their own replicas.\nTo provide increased consistency for clients reading from secondaries, specify a special write concern value.\n\nallows you to specify the number of replica-set members that must acknowledge the write before the write operation returns to the client"
   },
   {
     "objectID": "L23-NoSQL2.html#high-availability",
     "href": "L23-NoSQL2.html#high-availability",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "High Availability",
     "text": "High Availability\n\nBecause writes (and, by default, reads) go to the primary, MongoDB needs to handle cases in which the primary becomes inaccessible.\nIn such cases, the system performs automatic failover.\n\nthe secondaries hold an election to select a new primary\ncan give secondaries priorities that affect their likelihood of becoming the new primary"
   },
   {
     "objectID": "L23-NoSQL2.html#sharding-in-mongodb",
     "href": "L23-NoSQL2.html#sharding-in-mongodb",
-    "title": "NoSQL II: Mongo DB Queries",
+    "title": "NoSQL II: MongoDB Queries and Replication",
     "section": "Sharding in MongoDB",
-    "text": "Sharding in MongoDB\n\nSharding == horizontal fragmentation\n\ndivides a collection of documents among multiple servers\neach subset of the documents is referred to as a shard\nif the database is also replicated, each shard corresponds to a replica set.\n\n\n\n\n\n\n\n\n\n\n\nhttp://docs.mongodb.org/manual/core/sharding-introduction/"
+    "text": "Sharding in MongoDB\n\nSharding == horizontal fragmentation\n\ndivides a collection of documents among multiple servers\neach subset of the documents is referred to as a shard\nif the database is also replicated, each shard corresponds to a replica set.\n\n\n\n\n\n\n\n\n\nhttps://www.mongodb.com/docs/manual/sharding/"
+  },
+  {
+    "objectID": "L23-NoSQL2.html#sharding-in-mongodb-cont.",
+    "href": "L23-NoSQL2.html#sharding-in-mongodb-cont.",
+    "title": "NoSQL II: MongoDB Queries and Replication",
+    "section": "Sharding in MongoDB (cont.)",
+    "text": "Sharding in MongoDB (cont.)\n\nEach sharded collection has a shard key: a field (or fields) whose value determines which shard holds a given document.\n\ndocuments are divided up by ranges of key values, or by a hash of the key\nexample: the movies collection, sharded by ranges of year\n\n\n\n\n\n\n\n\nChoosing a good shard key is an important part of data modeling."
+  },
+  {
+    "objectID": "L23-NoSQL2.html#routing-queries-to-shards",
+    "href": "L23-NoSQL2.html#routing-queries-to-shards",
+    "title": "NoSQL II: MongoDB Queries and Replication",
+    "section": "Routing Queries to Shards",
+    "text": "Routing Queries to Shards\n\nClients send their queries to a router, which forwards them to the shards.\n\n\n\nif a query specifies the shard key, it is sent only to the shard(s) that could hold matching documents\n\n\n\n\notherwise, it must be sent to every shard, and the results merged"
+  },
+  {
+    "objectID": "L23-NoSQL2.html#summary",
+    "href": "L23-NoSQL2.html#summary",
+    "title": "NoSQL II: MongoDB Queries and Replication",
+    "section": "Summary",
+    "text": "Summary\n\nQueries: db.collection.find(&lt;selection&gt;, &lt;projection&gt;)\n\none collection per query\nselection documents: field values, operators like $lte and $in, patterns, dot notation\n\nAggregation:\n\nsingle-purpose methods: countDocuments(), distinct()\na pipeline of stages: $match, $project, $group, $unwind, …\n\nReplication: primary-site and asynchronous\n\nreading from the primary gives strict consistency\nreading from a secondary can be faster, but gives only eventual consistency\nautomatic failover when the primary becomes inaccessible\n\nSharding: documents are divided among servers according to a shard key"
   }
 ]

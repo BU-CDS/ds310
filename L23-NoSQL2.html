@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.11.9">
 
   <meta name="author" content="Data Science 310">
-  <title>DS310 – NoSQL II: Mongo DB Queries</title>
+  <title>DS310 – NoSQL II: MongoDB Queries and Replication</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -202,7 +202,7 @@
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">NoSQL II: Mongo DB Queries</h1>
+  <h1 class="title">NoSQL II: MongoDB Queries and Replication</h1>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -216,8 +216,45 @@ Data Science 310
 </div>
 
 </section>
-<section id="sample-movie-document" class="slide level2">
-<h2>Sample Movie Document</h2>
+<section id="today-putting-mongodb-to-work" class="slide level2 scrollable">
+<h2>Today: Putting MongoDB to Work</h2>
+<ul>
+<li>Last time: why NoSQL arose, and how a document database models data
+<ul>
+<li>we designed a MongoDB version of our movie database: <code>movies</code>, <code>people</code>, <code>oscars</code></li>
+</ul></li>
+</ul>
+<div class="fragment">
+<ul>
+<li>Today we use that design to answer two questions:</li>
+</ul>
+</div>
+<div class="fragment">
+<ol type="1">
+<li><strong>How do we query a document database?</strong>
+<ul>
+<li>selection and projection with <code>find()</code>, compared with SQL</li>
+<li>aggregation: single-purpose methods and the aggregation pipeline</li>
+</ul></li>
+</ol>
+</div>
+<div class="fragment">
+<ol start="2" type="1">
+<li><strong>How does MongoDB run on a cluster?</strong>
+<ul>
+<li>replication, read preferences, and consistency</li>
+<li>failover and sharding</li>
+</ul></li>
+</ol>
+</div>
+<div class="fragment">
+<ul>
+<li>Goal: you should be able to translate a simple SQL query into MongoDB, and explain what you give up when you read from a secondary.</li>
+</ul>
+</div>
+</section>
+<section id="recall-sample-movie-document" class="slide level2">
+<h2>Recall: Sample Movie Document</h2>
 <div class="r-stack">
 <p><img data-src="images/L23-NoSQL2/movie-doc-1.png" style="width:70.0%"></p>
 <p><img data-src="images/L23-NoSQL2/movie-doc-2.png" class="fragment" style="width:70.0%"></p>
@@ -225,8 +262,8 @@ Data Science 310
 <p><img data-src="images/L23-NoSQL2/movie-doc-4.png" class="fragment" style="width:70.0%"></p>
 </div>
 </section>
-<section id="sample-person-and-oscar-documents" class="slide level2">
-<h2>Sample Person and Oscar Documents</h2>
+<section id="recall-sample-person-and-oscar-documents" class="slide level2">
+<h2>Recall: Sample Person and Oscar Documents</h2>
 <div class="r-stack">
 <p><img data-src="images/L23-NoSQL2/person-oscar-1.png" style="width:80.0%"></p>
 <p><img data-src="images/L23-NoSQL2/person-oscar-2.png" class="fragment" style="width:80.0%"></p>
@@ -275,6 +312,18 @@ Data Science 310
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb2-1"><a aria-label="1"></a>db.movies.find({ rating: "R" }, { name: 1 })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
+<section id="selection-and-projection" class="slide level2">
+<h2>Selection and Projection</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb3-1"><a aria-label="1"></a>db.movies.find({ rating: "R" }, { name: 1 })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L23-NoSQL2/select-project.svg" class="quarto-figure quarto-figure-center" style="width:98.0%" alt="The movies collection holds four documents, two of them rated R. Selection with rating R keeps those two documents. Projection with name 1 then keeps only their _id and name fields."></p>
+</figure>
+</div>
+<ul>
+<li>The selection document chooses <em>which documents</em> are returned; the projection document chooses <em>which of their fields</em>.</li>
+</ul>
+</section>
 <section id="comparison-with-sql" class="slide level2">
 <h2>Comparison with SQL</h2>
 <ul>
@@ -288,12 +337,12 @@ Data Science 310
 </section>
 <section id="query-selection-criteria" class="slide level2">
 <h2>Query Selection Criteria</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb3-1"><a aria-label="1"></a>db.collection.find(&lt;selection&gt;, &lt;projection&gt;)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb4-1"><a aria-label="1"></a>db.collection.find(&lt;selection&gt;, &lt;projection&gt;)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>To find documents that match a set of field values, use a selection document consisting of those name/value pairs (see previous example).</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb4-1"><a aria-label="1"></a>db.movies.find({ rating: "R", year: 2000 },</span>
-<span id="cb4-2"><a aria-label="2"></a>               { name: 1, runtime: 1 })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb5-1"><a aria-label="1"></a>db.movies.find({ rating: "R", year: 2000 },</span>
+<span id="cb5-2"><a aria-label="2"></a>               { name: 1, runtime: 1 })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment">
 <ul>
 <li>Operators for other types of comparisons:</li>
@@ -323,7 +372,7 @@ Data Science 310
 <ul>
 <li>Example: find all movies with an earnings rank &lt;= 200</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb5-1"><a aria-label="1"></a>db.movies.find({ earnings_rank: { $lte: 200 }})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb6-1"><a aria-label="1"></a>db.movies.find({ earnings_rank: { $lte: 200 }})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>Note that the operator is the field name of a subdocument.</li>
 </ul>
@@ -332,24 +381,32 @@ Data Science 310
 <section id="query-selection-criteria-cont." class="slide level2">
 <h2>Query Selection Criteria (cont.)</h2>
 <ul>
-<li>Logical operators: <code>$and</code>, <code>$or</code>, <code>$not</code>, <code>$nor</code>
+<li>Logical operators: <code>$and</code>, <code>$or</code>, <code>$nor</code>
 <ul>
 <li>take an <em>array</em> of selection subdocuments</li>
 <li>example: find all movies rated R or PG-13:</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb6-1"><a aria-label="1"></a>db.movies.find({ $or: [ { rating: "R" },</span>
-<span id="cb6-2"><a aria-label="2"></a>                        { rating: "PG-13" }</span>
-<span id="cb6-3"><a aria-label="3"></a>                      ]</span>
-<span id="cb6-4"><a aria-label="4"></a>               })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb7-1"><a aria-label="1"></a>db.movies.find({ $or: [ { rating: "R" },</span>
+<span id="cb7-2"><a aria-label="2"></a>                        { rating: "PG-13" }</span>
+<span id="cb7-3"><a aria-label="3"></a>                      ]</span>
+<span id="cb7-4"><a aria-label="4"></a>               })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment sub">
 <ul>
 <li>example: find all movies <em>except</em> those rated R or PG-13:</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb7-1"><a aria-label="1"></a>db.movies.find({ $nor: [ { rating: "R" },</span>
-<span id="cb7-2"><a aria-label="2"></a>                         { rating: "PG-13" }</span>
-<span id="cb7-3"><a aria-label="3"></a>                       ]</span>
-<span id="cb7-4"><a aria-label="4"></a>               })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb8-1"><a aria-label="1"></a>db.movies.find({ $nor: [ { rating: "R" },</span>
+<span id="cb8-2"><a aria-label="2"></a>                         { rating: "PG-13" }</span>
+<span id="cb8-3"><a aria-label="3"></a>                       ]</span>
+<span id="cb8-4"><a aria-label="4"></a>               })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<ul>
+<li><code>$not</code> is different: it negates a single operator subdocument.
+<ul>
+<li>example: <code>{ runtime: { $not: { $lt: 90 } } }</code></li>
+</ul></li>
+</ul>
 </div>
 </section>
 <section id="query-selection-criteria-cont.-1" class="slide level2">
@@ -360,16 +417,16 @@ Data Science 310
 <li>example: find all movies rated R or PG-13:</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb8-1"><a aria-label="1"></a>db.movies.find({ rating: { $in: ["R", "PG-13"] }</span>
-<span id="cb8-2"><a aria-label="2"></a>              })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="sub">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb9-1"><a aria-label="1"></a>db.movies.find({ rating: { $in: ["R", "PG-13"] }</span>
+<span id="cb9-2"><a aria-label="2"></a>              })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment sub">
 <ul>
 <li>example: find all movies <em>except</em> those rated R or PG-13:</li>
 </ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb10-1"><a aria-label="1"></a>db.movies.find({ rating: { $nin: ["R", "PG-13"] }</span>
+<span id="cb10-2"><a aria-label="2"></a>              })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb9-1"><a aria-label="1"></a>db.movies.find({ rating: { $nin: ["R", "PG-13"] }</span>
-<span id="cb9-2"><a aria-label="2"></a>              })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="sub">
+<div class="fragment sub">
 <ul>
 <li><strong><em>note:</em></strong> <code>$in</code>/<code>$nin</code> is generally more efficient than <code>$or</code>/<code>$nor</code></li>
 </ul>
@@ -381,13 +438,13 @@ Data Science 310
 <li>example: find all movies with an earnings rank:</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb10-1"><a aria-label="1"></a>db.movies.find({ earnings_rank: { $exists: true }})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb11-1"><a aria-label="1"></a>db.movies.find({ earnings_rank: { $exists: true }})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="fragment sub">
 <ul>
 <li>example: find all movies <em>without</em> an earnings rank:</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb11-1"><a aria-label="1"></a>db.movies.find({ earnings_rank: { $exists: false }})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb12-1"><a aria-label="1"></a>db.movies.find({ earnings_rank: { $exists: false }})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="logical-and" class="slide level2">
@@ -398,15 +455,20 @@ Data Science 310
 <li>recall our previous example:</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb12-1"><a aria-label="1"></a>db.movies.find({ rating: "R", year: 2000 })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb13-1"><a aria-label="1"></a>db.movies.find({ rating: "R", year: 2000 })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="sub">
 <ul>
 <li>example: find all R-rated movies shorter than 90 minutes:</li>
 </ul>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb13-1"><a aria-label="1"></a>db.movies.find({ rating: "R",</span>
-<span id="cb13-2"><a aria-label="2"></a>                 runtime: { $lt: 90 }</span>
-<span id="cb13-3"><a aria-label="3"></a>               })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb14-1"><a aria-label="1"></a>db.movies.find({ rating: "R",</span>
+<span id="cb14-2"><a aria-label="2"></a>                 runtime: { $lt: 90 }</span>
+<span id="cb14-3"><a aria-label="3"></a>               })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L23-NoSQL2/and-filter.svg" class="quarto-figure quarto-figure-center" style="width:98.0%" alt="Four movies checked against both conditions. Gladiator is rated R but too long, Toy Story is short but rated G, Avatar fails both. Only Borat, rated R and 84 minutes long, satisfies both and is selected."></p>
+</figure>
+</div>
 </section>
 <section id="logical-and-cont." class="slide level2">
 <h2>Logical AND (cont.)</h2>
@@ -420,47 +482,55 @@ Data Science 310
 <li>the following would <em>not</em> work:</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb14-1"><a aria-label="1"></a>db.oscars.find({ year: { $gte: 1990 },</span>
-<span id="cb14-2"><a aria-label="2"></a>                 year: { $lte: 1999 }</span>
-<span id="cb14-3"><a aria-label="3"></a>               })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb15-1"><a aria-label="1"></a>db.oscars.find({ year: { $gte: 1990 },</span>
+<span id="cb15-2"><a aria-label="2"></a>                 year: { $lte: 1999 }</span>
+<span id="cb15-3"><a aria-label="3"></a>               })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sub">
+<ul>
+<li>no error, but the second <code>year</code> replaces the first, so we get <em>every</em> Oscar through 1999</li>
+</ul>
+</div>
 <div class="sub">
 <ul>
 <li>one option that would work:</li>
 </ul>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb15-1"><a aria-label="1"></a>db.oscars.find({ $and: [ { year: { $gte: 1990 } },</span>
-<span id="cb15-2"><a aria-label="2"></a>                         { year: { $lte: 1999 } } ]</span>
-<span id="cb15-3"><a aria-label="3"></a>               })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb16-1"><a aria-label="1"></a>db.oscars.find({ $and: [ { year: { $gte: 1990 } },</span>
+<span id="cb16-2"><a aria-label="2"></a>                         { year: { $lte: 1999 } } ]</span>
+<span id="cb16-3"><a aria-label="3"></a>               })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="sub">
 <ul>
 <li>another option: use an implicit AND on the operator subdocs:</li>
 </ul>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb16-1"><a aria-label="1"></a>db.oscars.find({ year: { $gte: 1990, $lte: 1999 }</span>
-<span id="cb16-2"><a aria-label="2"></a>               })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb17-1"><a aria-label="1"></a>db.oscars.find({ year: { $gte: 1990, $lte: 1999 }</span>
+<span id="cb17-2"><a aria-label="2"></a>               })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="pattern-matching" class="slide level2">
 <h2>Pattern Matching</h2>
 <ul>
-<li>Use a pattern surrounded with //
+<li>Use a <em>regular expression</em> surrounded with //
 <ul>
 <li>example: find all people born in Boston</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb17-1"><a aria-label="1"></a>db.people.find({ pob: /Boston,/ })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb18-1"><a aria-label="1"></a>db.people.find({ pob: /Boston,/ })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li>Can use a <code>*</code> wildcard character to indicate 0 or more characters.
+<li>A pattern matches if it occurs <em>anywhere</em> in the value.
 <ul>
-<li>equivalent to % in SQL</li>
+<li>no wildcards are needed at either end</li>
+<li>equivalent to <code>LIKE '%Boston,%'</code> in SQL</li>
 </ul></li>
-<li>You get a <code>*</code> wildcard by default on either end of the pattern.
-<ul>
-<li>example: <code>/Boston,/</code> is the same as <code>/*Boston,*/</code></li>
-<li>use: <code>^</code> to match the beginning of the value, <code>$</code> to match the end of the value
+<li>Use <code>^</code> to match the beginning of the value, <code>$</code> to match the end of the value
 <ul>
 <li><code>/Boston,/</code> would match “South Boston, Mass”</li>
 <li><code>/^Boston,/</code> would not, because the <code>^</code> indicates “Boston” must be at the start of the value</li>
 </ul></li>
+<li>Within a pattern:
+<ul>
+<li><code>.</code> matches any single character (like <code>_</code> in SQL)</li>
+<li><code>.*</code> matches 0 or more characters (like <code>%</code> in SQL)</li>
+<li>example: <code>/^Boston,.*USA$/</code></li>
 </ul></li>
 </ul>
 </section>
@@ -469,24 +539,26 @@ Data Science 310
 <ul>
 <li>If a field has an array type</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb18-1"><a aria-label="1"></a>db.collection.find( { arrayField: val } )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb19-1"><a aria-label="1"></a>db.collection.find( { arrayField: val } )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>finds all documents in which <code>val</code> is at least one of the elements in the array associated with <code>arrayField</code></p>
 <ul>
 <li>Example: suppose that we stored a movie’s genres as an array:</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb19-1"><a aria-label="1"></a>{ _id: "0317219", name: "Cars", year: 2006,</span>
-<span id="cb19-2"><a aria-label="2"></a>  rating: "G", runtime: 124, earnings_rank: 80,</span>
-<span id="cb19-3"><a aria-label="3"></a>  genre: ["N", "C", "F"], ...}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb20-1"><a aria-label="1"></a>{ _id: "0317219", name: "Cars", year: 2006,</span>
+<span id="cb20-2"><a aria-label="2"></a>  rating: "G", runtime: 124, earnings_rank: 80,</span>
+<span id="cb20-3"><a aria-label="3"></a>  genre: ["N", "C", "F"], ...}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="sub">
 <ul>
 <li>to find all animated movies – ones with a genre of “N”:</li>
 </ul>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb20-1"><a aria-label="1"></a>db.movies.find( { genre: "N"} )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb21-1"><a aria-label="1"></a>db.movies.find( { genre: "N"} )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>Given that we actually store the genres as a single string (e.g., “NCF”), how would we find animated movies?</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb21-1"><a aria-label="1"></a>db.movies.find( { genre: /N/ } )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb22-1"><a aria-label="1"></a>db.movies.find( { genre: /N/ } )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </section>
 <section id="queries-on-arrayssubdocuments-cont." class="slide level2">
 <h2>Queries on Arrays/Subdocuments (cont.)</h2>
@@ -496,47 +568,52 @@ Data Science 310
 <li>example: find all Oscars won by the movie <em>Gladiator</em>:</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb22-1"><a aria-label="1"></a>&gt; db.oscars.find( { "movie.name": "Gladiator" } )</span>
-<span id="cb22-2"><a aria-label="2"></a>{ _id: &lt;ObjectID1&gt;, year: 2001,</span>
-<span id="cb22-3"><a aria-label="3"></a>  type: "BEST-PICTURE",</span>
-<span id="cb22-4"><a aria-label="4"></a>  movie: { id: "0172495",</span>
-<span id="cb22-5"><a aria-label="5"></a>           name: "Gladiator" }}</span>
-<span id="cb22-6"><a aria-label="6"></a>{ _id: &lt;ObjectID2&gt;, year: 2001,</span>
-<span id="cb22-7"><a aria-label="7"></a>  type: "BEST-ACTOR",</span>
-<span id="cb22-8"><a aria-label="8"></a>  movie: { id: "0172495",</span>
-<span id="cb22-9"><a aria-label="9"></a>           name: "Gladiator" },</span>
-<span id="cb22-10"><a aria-label="10"></a>  person: { id: "0000128",</span>
-<span id="cb22-11"><a aria-label="11"></a>            name: "Russell Crowe" }}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb23-1"><a aria-label="1"></a>&gt; db.oscars.find( { "movie.name": "Gladiator" } )</span>
+<span id="cb23-2"><a aria-label="2"></a>{ _id: &lt;ObjectID1&gt;, year: 2001,</span>
+<span id="cb23-3"><a aria-label="3"></a>  type: "BEST-PICTURE",</span>
+<span id="cb23-4"><a aria-label="4"></a>  movie: { id: "0172495",</span>
+<span id="cb23-5"><a aria-label="5"></a>           name: "Gladiator" }}</span>
+<span id="cb23-6"><a aria-label="6"></a>{ _id: &lt;ObjectID2&gt;, year: 2001,</span>
+<span id="cb23-7"><a aria-label="7"></a>  type: "BEST-ACTOR",</span>
+<span id="cb23-8"><a aria-label="8"></a>  movie: { id: "0172495",</span>
+<span id="cb23-9"><a aria-label="9"></a>           name: "Gladiator" },</span>
+<span id="cb23-10"><a aria-label="10"></a>  person: { id: "0000128",</span>
+<span id="cb23-11"><a aria-label="11"></a>            name: "Russell Crowe" }}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><em><strong>Note</strong>:</em> When using dot notation, the field name must be surrounded by quotes.</li>
 </ul>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L23-NoSQL2/dot-notation.svg" class="quarto-figure quarto-figure-center" style="width:96.0%" alt="Left: in an Oscar document, movie.name refers to the name field inside the movie subdocument. Right: in a movie document, actors.name refers to the name field of each element of the actors array, and matches if any element matches."></p>
+</figure>
+</div>
 </section>
 <section id="queries-on-arrayssubdocuments-cont.-1" class="slide level2">
 <h2>Queries on Arrays/Subdocuments (cont.)</h2>
 <ul>
 <li>example: find all movies in which Tom Hanks has acted:</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb23-1"><a aria-label="1"></a>&gt; db.movies.find( { "actors.name": "Tom Hanks"} )</span>
-<span id="cb23-2"><a aria-label="2"></a>{ _id: "0107818", name: "Philadelphia", year: 1993,</span>
-<span id="cb23-3"><a aria-label="3"></a>  rating: "PG-13", runtime: 125, genre: "D"</span>
-<span id="cb23-4"><a aria-label="4"></a>  actors: [ { id: "0000158",</span>
-<span id="cb23-5"><a aria-label="5"></a>              name: "Tom Hanks" },</span>
-<span id="cb23-6"><a aria-label="6"></a>            { id: "0000243",</span>
-<span id="cb23-7"><a aria-label="7"></a>              name: "Denzel Washington" },</span>
-<span id="cb23-8"><a aria-label="8"></a>            ...</span>
-<span id="cb23-9"><a aria-label="9"></a>          ],</span>
-<span id="cb23-10"><a aria-label="10"></a>  directors: [ { id: "0001129",</span>
-<span id="cb23-11"><a aria-label="11"></a>                 name: "Jonathan Demme" } ]</span>
-<span id="cb23-12"><a aria-label="12"></a>}</span>
-<span id="cb23-13"><a aria-label="13"></a>{ _id: "0109830", name: "Forrest Gump", year: 1994,</span>
-<span id="cb23-14"><a aria-label="14"></a>  rating: "PG-13", runtime: 142, genre: "CD"</span>
-<span id="cb23-15"><a aria-label="15"></a>  actors: [ { id: "0000158",</span>
-<span id="cb23-16"><a aria-label="16"></a>              name: "Tom Hanks" },</span>
-<span id="cb23-17"><a aria-label="17"></a>            ...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb24-1"><a aria-label="1"></a>&gt; db.movies.find( { "actors.name": "Tom Hanks"} )</span>
+<span id="cb24-2"><a aria-label="2"></a>{ _id: "0107818", name: "Philadelphia", year: 1993,</span>
+<span id="cb24-3"><a aria-label="3"></a>  rating: "PG-13", runtime: 125, genre: "D",</span>
+<span id="cb24-4"><a aria-label="4"></a>  actors: [ { id: "0000158",</span>
+<span id="cb24-5"><a aria-label="5"></a>              name: "Tom Hanks" },</span>
+<span id="cb24-6"><a aria-label="6"></a>            { id: "0000243",</span>
+<span id="cb24-7"><a aria-label="7"></a>              name: "Denzel Washington" },</span>
+<span id="cb24-8"><a aria-label="8"></a>            ...</span>
+<span id="cb24-9"><a aria-label="9"></a>          ],</span>
+<span id="cb24-10"><a aria-label="10"></a>  directors: [ { id: "0001129",</span>
+<span id="cb24-11"><a aria-label="11"></a>                 name: "Jonathan Demme" } ]</span>
+<span id="cb24-12"><a aria-label="12"></a>}</span>
+<span id="cb24-13"><a aria-label="13"></a>{ _id: "0109830", name: "Forrest Gump", year: 1994,</span>
+<span id="cb24-14"><a aria-label="14"></a>  rating: "PG-13", runtime: 142, genre: "CD",</span>
+<span id="cb24-15"><a aria-label="15"></a>  actors: [ { id: "0000158",</span>
+<span id="cb24-16"><a aria-label="16"></a>              name: "Tom Hanks" },</span>
+<span id="cb24-17"><a aria-label="17"></a>            ...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="projections" class="slide level2">
 <h2>Projections</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb24-1"><a aria-label="1"></a>db.collection.find(&lt;selection&gt;, &lt;projection&gt;)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb25-1"><a aria-label="1"></a>db.collection.find(&lt;selection&gt;, &lt;projection&gt;)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>The projection document is a list of <code>fieldname:value</code> pairs:
 <ul>
@@ -545,29 +622,29 @@ Data Science 310
 </ul></li>
 <li>Recall our previous example:</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb25-1"><a aria-label="1"></a>db.movies.find({ rating: "R", year: 2000 },</span>
-<span id="cb25-2"><a aria-label="2"></a>               { name: 1, runtime: 1 })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb26-1"><a aria-label="1"></a>db.movies.find({ rating: "R", year: 2000 },</span>
+<span id="cb26-2"><a aria-label="2"></a>               { name: 1, runtime: 1 })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>Example: find all info. about R-rated movies except their genres:</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb26-1"><a aria-label="1"></a>db.movies.find({ rating: "R" }, { genre: 0 })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb27-1"><a aria-label="1"></a>db.movies.find({ rating: "R" }, { genre: 0 })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="projections-cont." class="slide level2">
 <h2>Projections (cont.)</h2>
 <ul>
 <li>The <code>_id</code> field is returned unless you explicitly exclude it.</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb27-1"><a aria-label="1"></a>&gt; db.movies.find({ rating: "R", year: 2011 },</span>
-<span id="cb27-2"><a aria-label="2"></a>                 { name: 1 })</span>
-<span id="cb27-3"><a aria-label="3"></a>{ "_id" : "1411697", "name" : "The Hangover Part II" }</span>
-<span id="cb27-4"><a aria-label="4"></a>{ "_id" : "1478338", "name" : "Bridesmaids" }</span>
-<span id="cb27-5"><a aria-label="5"></a>{ "_id" : "1532503", "name" : "Beginners" }</span>
-<span id="cb27-6"><a aria-label="6"></a></span>
-<span id="cb27-7"><a aria-label="7"></a>&gt; db.movies.find({ rating: "R", year: 2011 },</span>
-<span id="cb27-8"><a aria-label="8"></a>                 { name: 1, _id: 0 })</span>
-<span id="cb27-9"><a aria-label="9"></a>{ "name" : "The Hangover Part II" }</span>
-<span id="cb27-10"><a aria-label="10"></a>{ "name" : "Bridesmaids" }</span>
-<span id="cb27-11"><a aria-label="11"></a>{ "name" : "Beginners" }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb28-1"><a aria-label="1"></a>&gt; db.movies.find({ rating: "R", year: 2011 },</span>
+<span id="cb28-2"><a aria-label="2"></a>                 { name: 1 })</span>
+<span id="cb28-3"><a aria-label="3"></a>{ "_id" : "1411697", "name" : "The Hangover Part II" }</span>
+<span id="cb28-4"><a aria-label="4"></a>{ "_id" : "1478338", "name" : "Bridesmaids" }</span>
+<span id="cb28-5"><a aria-label="5"></a>{ "_id" : "1532503", "name" : "Beginners" }</span>
+<span id="cb28-6"><a aria-label="6"></a></span>
+<span id="cb28-7"><a aria-label="7"></a>&gt; db.movies.find({ rating: "R", year: 2011 },</span>
+<span id="cb28-8"><a aria-label="8"></a>                 { name: 1, _id: 0 })</span>
+<span id="cb28-9"><a aria-label="9"></a>{ "name" : "The Hangover Part II" }</span>
+<span id="cb28-10"><a aria-label="10"></a>{ "name" : "Bridesmaids" }</span>
+<span id="cb28-11"><a aria-label="11"></a>{ "name" : "Beginners" }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>A given projection should either have:
 <ul>
@@ -590,13 +667,18 @@ Data Science 310
 <li>assign the cursor to a variable:</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb28-1"><a aria-label="1"></a>var cursor = db.movies.find({ year: 2000 })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb29-1"><a aria-label="1"></a>var cursor = db.movies.find({ year: 2000 })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="sub">
 <ul>
 <li>use the following method call to print each result document in JSON:</li>
 </ul>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb29-1"><a aria-label="1"></a>cursor.forEach(printjson)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb30-1"><a aria-label="1"></a>cursor.forEach(printjson)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L23-NoSQL2/cursor.svg" class="quarto-figure quarto-figure-center" style="width:96.0%" alt="A long row of query results. The first twenty are printed automatically; the cursor marks where the next twenty begin, which are printed when you type it."></p>
+</figure>
+</div>
 </section>
 <section id="aggregation" class="slide level2">
 <h2>Aggregation</h2>
@@ -607,21 +689,26 @@ Data Science 310
 <ul>
 <li>single-purpose aggregation methods</li>
 <li>an aggregation pipeline</li>
-<li>map-reduce</li>
 </ul></li>
 </ul>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L23-NoSQL2/aggregate.svg" class="quarto-figure quarto-figure-center" style="width:96.0%" alt="Four movie documents with runtimes 162, 125, 142 and 124 are combined by an average-runtime computation into one result, 138.25."></p>
+</figure>
+</div>
 </section>
 <section id="single-purpose-aggregation-methods" class="slide level2">
 <h2>Single-Purpose Aggregation Methods</h2>
 <ul>
-<li>db.<em>collection</em>.count(<code>&lt;selection&gt;</code>)
+<li>db.<em>collection</em>.countDocuments(<code>&lt;selection&gt;</code>)
 <ul>
 <li>returns the number of documents in the collection that satisfy the specified selection document</li>
+<li>replaces the older count() method, which is deprecated</li>
 <li>ex: how many R-rated movies are shorter than 90 minutes?</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb30-1"><a aria-label="1"></a>db.movies.count({ rating: "R",</span>
-<span id="cb30-2"><a aria-label="2"></a>                  runtime: { $lt: 90 }})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb31-1"><a aria-label="1"></a>db.movies.countDocuments({ rating: "R",</span>
+<span id="cb31-2"><a aria-label="2"></a>                           runtime: { $lt: 90 }})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>db.<em>collection</em>.distinct(<code>&lt;field&gt;</code>, <code>&lt;selection&gt;</code>)
 <ul>
@@ -630,14 +717,17 @@ Data Science 310
 <li>ex: which actors have been in one or more of the top 10 grossing movies?</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb31-1"><a aria-label="1"></a>db.movies.distinct("actors.name",</span>
-<span id="cb31-2"><a aria-label="2"></a>                   { earnings_rank: { $lte: 10 }}</span>
-<span id="cb31-3"><a aria-label="3"></a>                  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb32-1"><a aria-label="1"></a>db.movies.distinct("actors.name",</span>
+<span id="cb32-2"><a aria-label="2"></a>                   { earnings_rank: { $lte: 10 }}</span>
+<span id="cb32-3"><a aria-label="3"></a>                  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="aggregation-pipeline" class="slide level2">
 <h2>Aggregation Pipeline</h2>
 <ul>
-<li>A more general-purpose and flexible approach to aggregation is to use a <em>pipeline</em> of aggregation operations.</li>
+<li>A more general-purpose and flexible approach to aggregation is to use a <em>pipeline</em> of aggregation operations.
+<ul>
+<li>the stages are passed to aggregate() as an <em>array</em></li>
+</ul></li>
 <li>Each stage of the pipeline:
 <ul>
 <li>takes a set of documents as input</li>
@@ -645,11 +735,11 @@ Data Science 310
 <li>produces a new set of documents as output</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb32-1"><a aria-label="1"></a>db.collection.aggregate(</span>
-<span id="cb32-2"><a aria-label="2"></a>  { &lt;pipeline-op1&gt;: &lt;pipeline-expression1&gt; },</span>
-<span id="cb32-3"><a aria-label="3"></a>  { &lt;pipeline-op2&gt;: &lt;pipeline-expression2&gt; },</span>
-<span id="cb32-4"><a aria-label="4"></a>  ...,</span>
-<span id="cb32-5"><a aria-label="5"></a>  { &lt;pipeline-opN&gt;: &lt;pipeline-expressionN&gt; })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb33-1"><a aria-label="1"></a>db.collection.aggregate([</span>
+<span id="cb33-2"><a aria-label="2"></a>  { &lt;pipeline-op1&gt;: &lt;pipeline-expression1&gt; },</span>
+<span id="cb33-3"><a aria-label="3"></a>  { &lt;pipeline-op2&gt;: &lt;pipeline-expression2&gt; },</span>
+<span id="cb33-4"><a aria-label="4"></a>  ...,</span>
+<span id="cb33-5"><a aria-label="5"></a>  { &lt;pipeline-opN&gt;: &lt;pipeline-expressionN&gt; } ])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="r-stack">
 <p><img data-src="images/L23-NoSQL2/pipeline-diagram-1.png" class="fragment" style="width:100.0%"></p>
 <p><img data-src="images/L23-NoSQL2/pipeline-diagram-2.png" class="fragment" style="width:100.0%"></p>
@@ -660,10 +750,10 @@ Data Science 310
 </section>
 <section id="aggregation-pipeline-example" class="slide level2">
 <h2>Aggregation Pipeline Example</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb33-1"><a aria-label="1"></a>db.orders.aggregate(</span>
-<span id="cb33-2"><a aria-label="2"></a> { $match: { status: "A" } },</span>
-<span id="cb33-3"><a aria-label="3"></a> { $group: { _id: "$cust_id", total: { $sum: "$amount"} } }</span>
-<span id="cb33-4"><a aria-label="4"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb34-1"><a aria-label="1"></a>db.orders.aggregate([</span>
+<span id="cb34-2"><a aria-label="2"></a> { $match: { status: "A" } },</span>
+<span id="cb34-3"><a aria-label="3"></a> { $group: { _id: "$cust_id", total: { $sum: "$amount"} } }</span>
+<span id="cb34-4"><a aria-label="4"></a>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="r-stack">
 <p><img data-src="images/L23-NoSQL2/agg-example-1.png" style="width:85.0%"></p>
 <p><img data-src="images/L23-NoSQL2/agg-example-2.png" class="fragment" style="width:85.0%"></p>
@@ -678,13 +768,13 @@ Data Science 310
 <li>Example of a single-stage pipeline using $project:</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb34-1"><a aria-label="1"></a>db.people.aggregate(</span>
-<span id="cb34-2"><a aria-label="2"></a>    { $project: {</span>
-<span id="cb34-3"><a aria-label="3"></a>          name: 1,</span>
-<span id="cb34-4"><a aria-label="4"></a>          whereBorn: "$pob",</span>
-<span id="cb34-5"><a aria-label="5"></a>          yearBorn: { $substr: ["$dob", 0, 4] }</span>
-<span id="cb34-6"><a aria-label="6"></a>      }</span>
-<span id="cb34-7"><a aria-label="7"></a>    })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb35-1"><a aria-label="1"></a>db.people.aggregate([</span>
+<span id="cb35-2"><a aria-label="2"></a>    { $project: {</span>
+<span id="cb35-3"><a aria-label="3"></a>          name: 1,</span>
+<span id="cb35-4"><a aria-label="4"></a>          whereBorn: "$pob",</span>
+<span id="cb35-5"><a aria-label="5"></a>          yearBorn: { $substrCP: ["$dob", 0, 4] }</span>
+<span id="cb35-6"><a aria-label="6"></a>      }</span>
+<span id="cb35-7"><a aria-label="7"></a>    } ])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment sub" data-fragment-index="1">
 <ul>
 <li>for each document in the people collection, extracts:</li>
@@ -721,17 +811,17 @@ Data Science 310
 <ul>
 <li><code>$group</code> – like GROUP BY in SQL</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb35-1"><a aria-label="1"></a>$group: { _id: &lt;field or fields to group by&gt;,</span>
-<span id="cb35-2"><a aria-label="2"></a>          &lt;computed-field-1&gt;,</span>
-<span id="cb35-3"><a aria-label="3"></a>          ..., &lt;computed-field-N&gt; }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb36-1"><a aria-label="1"></a>$group: { _id: &lt;field or fields to group by&gt;,</span>
+<span id="cb36-2"><a aria-label="2"></a>          &lt;computed-field-1&gt;,</span>
+<span id="cb36-3"><a aria-label="3"></a>          ..., &lt;computed-field-N&gt; }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment sub">
 <ul>
 <li>example: compute the number of movies with each rating</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb36-1"><a aria-label="1"></a>db.movies.aggregate(</span>
-<span id="cb36-2"><a aria-label="2"></a>    { $group: { _id: "$rating",</span>
-<span id="cb36-3"><a aria-label="3"></a>                numMovies: { $sum: 1 }</span>
-<span id="cb36-4"><a aria-label="4"></a>              } } )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb37-1"><a aria-label="1"></a>db.movies.aggregate([</span>
+<span id="cb37-2"><a aria-label="2"></a>    { $group: { _id: "$rating",</span>
+<span id="cb37-3"><a aria-label="3"></a>                numMovies: { $sum: 1 }</span>
+<span id="cb37-4"><a aria-label="4"></a>              } } ])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="fragment sub">
 <ul>
@@ -758,7 +848,7 @@ Data Science 310
 <ul>
 <li><code>$match</code> – selects documents according to some criteria</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb37-1"><a aria-label="1"></a>$match: &lt;selection&gt;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb38-1"><a aria-label="1"></a>$match: &lt;selection&gt;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="sub">
 <ul>
 <li>where <code>&lt;selection&gt;</code> has identical syntax to the selection documents used by db.<em>collection</em>.find()</li>
@@ -775,17 +865,18 @@ Data Science 310
 </ul></li>
 <li>See the MongoDB manual for more detail:</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb38-1"><a aria-label="1"></a>docs.mongodb.org/manual/reference/operator/aggregation</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb39-1"><a aria-label="1"></a>mongodb.com/docs/manual/reference/operator/aggregation</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="example-of-a-three-stage-pipeline" class="slide level2">
 <h2>Example of a Three-Stage Pipeline</h2>
-<div class="r-stack">
-<p><img data-src="images/L23-NoSQL2/three-stage-1.png" style="width:90.0%"></p>
-<p><img data-src="images/L23-NoSQL2/three-stage-2.png" class="fragment" style="width:90.0%" data-fragment-index="1"></p>
-<p><img data-src="images/L23-NoSQL2/three-stage-3.png" class="fragment" style="width:90.0%" data-fragment-index="2"></p>
-<p><img data-src="images/L23-NoSQL2/three-stage-4.png" class="fragment" style="width:90.0%" data-fragment-index="3"></p>
-</div>
+<pre class="three-stage" style="font-size: 1em; line-height: 1.25; width: auto; margin: 0.2em 0 0.6em 2em; box-shadow: none;"><code>db.movies.aggregate([
+   <span class="fragment highlight-current-red" data-fragment-index="1">{ $match: { year: 2013 }}</span>,
+   <span class="fragment highlight-current-red" data-fragment-index="2">{ $project: { _id: 0,
+                 movie: "$name",
+                 actor: "$actors.name" } }</span>,
+   <span class="fragment highlight-current-red" data-fragment-index="3">{ $unwind: "$actor" }</span>
+])</code></pre>
 <ul>
 <li>What does each stage do?</li>
 </ul>
@@ -810,24 +901,29 @@ Data Science 310
 </ul>
 </div>
 </section>
-<section id="map-reduce" class="slide level2">
-<h2>Map-Reduce</h2>
+<section id="example-of-a-three-stage-pipeline-cont." class="slide level2">
+<h2>Example of a Three-Stage Pipeline (cont.)</h2>
 <ul>
-<li>MongoDB includes support for map-reduce.
+<li>Here is what one movie from 2013 looks like after each stage:</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L23-NoSQL2/stage-results.svg" class="quarto-figure quarto-figure-center" style="width:98.0%" alt="Three panels. After $match: the full Gravity document, with an actors array. After $project: a document with just movie Gravity and an actor array of two names. After $unwind: two documents, one for each actor."></p>
+</figure>
+</div>
 <ul>
-<li>also defines a pipeline, but it’s more flexible
+<li>Why unwind? Once there is one document per actor, a later <code>$group</code> stage can group by actor.
 <ul>
-<li>example: allows for user-defined pipeline functions</li>
-</ul></li>
-<li>in MongoDB, this can be less efficient than the pipeline operators for many types of aggregation</li>
-<li><strong>deprecated in the latest version</strong></li>
-<li><strong>instead, have added pipeline operators that allow for more flexibility</strong></li>
+<li>for example, to count the 2013 movies that each actor appeared in</li>
 </ul></li>
 </ul>
 </section>
 <section id="recall-types-of-replication" class="slide level2">
 <h2>Recall: Types of Replication</h2>
+<div class="columns">
+<div class="column" style="width:62%;">
 <ul>
+<li>So far: queries against a single MongoDB server. Now: how MongoDB runs on a <em>cluster</em>.</li>
 <li><em>Synchronous replication:</em> transactions are guaranteed to see the most up-to-date value of an item.
 <ul>
 <li>read-any, write-all</li>
@@ -840,19 +936,27 @@ Data Science 310
 <li>peer-to-peer</li>
 </ul></li>
 </ul>
+</div><div class="column" style="width:38%;">
+<p><img data-src="images/L22-NoSQL1/cluster.svg" style="width:100.0%" alt="Three commodity machines, each with a CPU and a locally attached disk, connected by a high-bandwidth interconnect."></p>
+</div></div>
 </section>
 <section id="replication-in-mongodb" class="slide level2">
 <h2>Replication in MongoDB</h2>
 <ul>
 <li>MongoDB uses primary-site replication.
 <ul>
-<li>one replica is designated the <em>primary</em> or <em>master</em> replica</li>
+<li>one replica is designated the <em>primary</em> replica</li>
 <li>all writes go to it</li>
 <li>the other replicas (the <em>secondaries</em>) can only be read</li>
 <li>changes to the primary are propagated asynchronously to the secondaries</li>
 </ul></li>
 <li>A <em>replica set</em> is a group of MongoDB server processes that host the same set of documents.</li>
 </ul>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L23-NoSQL2/replica-set.svg" class="quarto-figure quarto-figure-center" style="width:88.0%" alt="A client sends all writes, and by default its reads, to the primary of a replica set. The primary's log entries flow asynchronously to two secondaries."></p>
+</figure>
+</div>
 </section>
 <section id="replication-and-reads" class="slide level2">
 <h2>Replication and Reads</h2>
@@ -910,13 +1014,18 @@ Data Science 310
 <li>in the meantime, a given read may get stale data</li>
 </ul></li>
 </ul>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L23-NoSQL2/stale-read.svg" class="quarto-figure quarto-figure-center" style="width:92.0%" alt="Client 1 sets earnings_rank to 2 on the primary. The log entry has not yet been applied at the secondary, so client 2, reading from the secondary, still gets earnings_rank 1: stale data."></p>
+</figure>
+</div>
 </section>
 <section id="more-detail-about-writes" class="slide level2">
 <h2>More Detail About Writes</h2>
 <ul>
 <li>All writes go to the primary.</li>
 <li>After applying a write, the primary also logs it.</li>
-<li>Copies of the log are periodically sent to the secondaries, which apply the writes to their replicas.</li>
+<li>The secondaries continuously copy new entries from the primary’s log and apply those writes to their own replicas.</li>
 <li>To provide increased consistency for clients reading from secondaries, specify a special <em>write concern</em> value.
 <ul>
 <li>allows you to specify the number of replica-set members that must acknowledge the write before the write operation returns to the client</li>
@@ -933,6 +1042,11 @@ Data Science 310
 <li>can give secondaries priorities that affect their likelihood of becoming the new primary</li>
 </ul></li>
 </ul>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L23-NoSQL2/failover.svg" class="quarto-figure quarto-figure-center" style="width:96.0%" alt="Two panels. First, the primary becomes unreachable and the two secondaries hold an election. Second, one secondary has become the new primary, accepts writes, and sends log entries to the other secondary."></p>
+</figure>
+</div>
 </section>
 <section id="sharding-in-mongodb" class="slide level2">
 <h2>Sharding in MongoDB</h2>
@@ -950,11 +1064,71 @@ Data Science 310
 </figure>
 </div>
 
-
-
 <aside><div>
-<p>http://docs.mongodb.org/manual/core/sharding-introduction/</p>
+<p>https://www.mongodb.com/docs/manual/sharding/</p>
 </div></aside></section>
+<section id="sharding-in-mongodb-cont." class="slide level2">
+<h2>Sharding in MongoDB (cont.)</h2>
+<ul>
+<li>Each sharded collection has a <em>shard key</em>: a field (or fields) whose value determines which shard holds a given document.
+<ul>
+<li>documents are divided up by ranges of key values, or by a hash of the key</li>
+<li>example: the movies collection, sharded by ranges of <code>year</code></li>
+</ul></li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="images/L23-NoSQL2/shard-ranges.svg" class="quarto-figure quarto-figure-center" style="width:96.0%" alt="Three shards holding movie documents: shard A has movies with year before 1980, shard B has 1980 through 1999, and shard C has 2000 and later."></p>
+</figure>
+</div>
+<ul>
+<li>Choosing a good shard key is an important part of data modeling.</li>
+</ul>
+</section>
+<section id="routing-queries-to-shards" class="slide level2">
+<h2>Routing Queries to Shards</h2>
+<ul>
+<li>Clients send their queries to a <em>router</em>, which forwards them to the shards.</li>
+</ul>
+<div class="fragment sub" data-fragment-index="1">
+<ul>
+<li>if a query specifies the shard key, it is sent only to the shard(s) that could hold matching documents</li>
+</ul>
+</div>
+<div class="fragment sub" data-fragment-index="2">
+<ul>
+<li>otherwise, it must be sent to <em>every</em> shard, and the results merged</li>
+</ul>
+</div>
+<div class="r-stack">
+<p><img data-src="images/L23-NoSQL2/shard-targeted.svg" class="nostretch fragment" style="width:96.0%" data-fragment-index="1" alt="A query for movies with year 2009 includes the shard key, so the router sends it only to shard C, which holds years 2000 and later."></p>
+<p><img data-src="images/L23-NoSQL2/shard-broadcast.svg" class="nostretch fragment" style="width:96.0%" data-fragment-index="2" alt="A query for R-rated movies does not include the shard key, so the router sends it to all three shards; each holds one matching movie."></p>
+</div>
+</section>
+<section id="summary" class="slide level2">
+<h2>Summary</h2>
+<ul>
+<li>Queries: db.<em>collection</em>.find(<code>&lt;selection&gt;</code>, <code>&lt;projection&gt;</code>)
+<ul>
+<li>one collection per query</li>
+<li>selection documents: field values, operators like <code>$lte</code> and <code>$in</code>, patterns, dot notation</li>
+</ul></li>
+<li>Aggregation:
+<ul>
+<li>single-purpose methods: countDocuments(), distinct()</li>
+<li>a pipeline of stages: <code>$match</code>, <code>$project</code>, <code>$group</code>, <code>$unwind</code>, …</li>
+</ul></li>
+<li>Replication: primary-site and asynchronous
+<ul>
+<li>reading from the primary gives strict consistency</li>
+<li>reading from a secondary can be faster, but gives only eventual consistency</li>
+<li>automatic failover when the primary becomes inaccessible</li>
+</ul></li>
+<li>Sharding: documents are divided among servers according to a shard key</li>
+</ul>
+
+
+</section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">

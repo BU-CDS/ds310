@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360">
+<title>When the primary becomes unreachable, the secondaries hold an election and one of them becomes the new primary</title>
+<rect width="1280" height="360" fill="#fff"/>
+<text x="310" y="30" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#1c3144" xml:space="preserve">1. The primary becomes unreachable</text>
+<rect x="210" y="60" width="200" height="90" rx="8" fill="#e6e6e6" stroke="#999" stroke-width="2"/>
+<path d="M210,98 v-30 a8,8 0 0 1 8,-8 h184 a8,8 0 0 1 8,8 v30 z" fill="#999"/>
+<text x="224" y="87" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">primary</text>
+<text x="310" y="132" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" fill="#777" xml:space="preserve">unreachable</text>
+<circle cx="410" cy="60" r="24" fill="#fff" stroke="#c00" stroke-width="4"/>
+<path d="M399,49 l22,22 M421,49 l-22,22" stroke="#c00" stroke-width="5" stroke-linecap="round"/>
+<rect x="40" y="250" width="200" height="90" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M40,288 v-30 a8,8 0 0 1 8,-8 h184 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="54" y="277" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">secondary</text>
+<text x="140" y="322" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" fill="#000" xml:space="preserve">read-only</text>
+<rect x="380" y="250" width="200" height="90" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M380,288 v-30 a8,8 0 0 1 8,-8 h184 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="394" y="277" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">secondary</text>
+<text x="480" y="322" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" fill="#000" xml:space="preserve">read-only</text>
+<line x1="320.0" y1="300.0" x2="360.0" y2="300.0" stroke="#3a5fcd" stroke-width="3"/>
+<path d="M376.0,300.0 L360.0,308.0 L360.0,292.0 z" fill="#3a5fcd"/>
+<line x1="300.0" y1="300.0" x2="260.0" y2="300.0" stroke="#3a5fcd" stroke-width="3"/>
+<path d="M244.0,300.0 L260.0,292.0 L260.0,308.0 z" fill="#3a5fcd"/>
+<text x="310" y="282" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#3a5fcd" xml:space="preserve">election</text>
+<text x="970" y="30" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#1c3144" xml:space="preserve">2. A secondary is elected primary</text>
+<rect x="870" y="60" width="200" height="90" rx="8" fill="#e6e6e6" stroke="#999" stroke-width="2"/>
+<path d="M870,98 v-30 a8,8 0 0 1 8,-8 h184 a8,8 0 0 1 8,8 v30 z" fill="#999"/>
+<text x="884" y="87" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">primary</text>
+<text x="970" y="132" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" fill="#777" xml:space="preserve">unreachable</text>
+<circle cx="1070" cy="60" r="24" fill="#fff" stroke="#c00" stroke-width="4"/>
+<path d="M1059,49 l22,22 M1081,49 l-22,22" stroke="#c00" stroke-width="5" stroke-linecap="round"/>
+<rect x="700" y="250" width="200" height="90" rx="8" fill="#fbe6d0" stroke="#cc6600" stroke-width="2"/>
+<path d="M700,288 v-30 a8,8 0 0 1 8,-8 h184 a8,8 0 0 1 8,8 v30 z" fill="#cc6600"/>
+<text x="714" y="277" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">new primary</text>
+<text x="800" y="322" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" fill="#000" xml:space="preserve">accepts writes</text>
+<rect x="1040" y="250" width="200" height="90" rx="8" fill="#eef2f6" stroke="#1c3144" stroke-width="2"/>
+<path d="M1040,288 v-30 a8,8 0 0 1 8,-8 h184 a8,8 0 0 1 8,8 v30 z" fill="#1c3144"/>
+<text x="1054" y="277" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#fff" xml:space="preserve">secondary</text>
+<text x="1140" y="322" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" fill="#000" xml:space="preserve">read-only</text>
+<line x1="904.0" y1="300.0" x2="1020.0" y2="300.0" stroke="#cc6600" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M1036.0,300.0 L1020.0,308.0 L1020.0,292.0 z" fill="#cc6600"/>
+<text x="970" y="282" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#cc6600" xml:space="preserve">log entries</text>
+<line x1="618.0" y1="200.0" x2="648.0" y2="200.0" stroke="#1c3144" stroke-width="5"/>
+<path d="M668.0,200.0 L648.0,210.0 L648.0,190.0 z" fill="#1c3144"/>
+</svg>

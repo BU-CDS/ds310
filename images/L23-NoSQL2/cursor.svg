@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 166" width="1280" height="166">
+<title>A cursor over a long list of query results: the first twenty are printed automatically and the cursor marks where the next batch starts</title>
+<rect width="1280" height="166" fill="#fff"/>
+<rect x="40" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="65" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="90" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="115" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="140" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="165" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="190" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="215" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="240" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="265" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="290" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="315" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="340" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="365" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="390" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="415" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="440" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="465" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="490" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="515" y="46" width="20" height="28" rx="3" fill="#d6dff7" stroke="#3a5fcd" stroke-width="1.5"/>
+<rect x="590" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="615" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="640" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="665" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="690" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="715" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="740" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="765" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="790" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="815" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="840" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="865" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="890" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="915" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="940" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="965" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="990" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="1015" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="1040" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<rect x="1065" y="46" width="20" height="28" rx="3" fill="#fff" stroke="#888" stroke-width="1.5"/>
+<text x="1110" y="70" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" fill="#555" xml:space="preserve">…</text>
+<text x="287" y="30" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#3a5fcd" xml:space="preserve">results 1–20: printed automatically</text>
+<text x="837" y="30" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#555" xml:space="preserve">results 21–40: printed when you type it</text>
+<line x1="562.0" y1="128.0" x2="562.0" y2="102.0" stroke="#cc6600" stroke-width="4"/>
+<path d="M562.0,84.0 L571.0,102.0 L553.0,102.0 z" fill="#cc6600"/>
+<text x="562" y="152" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#cc6600" xml:space="preserve">cursor: remembers where we are in the results</text>
+</svg>
