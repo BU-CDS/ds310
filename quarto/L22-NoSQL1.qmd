@@ -353,7 +353,7 @@ delete("session:8f3a")
 ![](images/L22-NoSQL1/json-bson.svg){.nostretch fig-alt="The document with name Avatar and year 2009, shown first as 29 characters of JSON text and then as 32 BSON bytes: a 4-byte document size, then for each field a type byte, the field name, and the value (a string with its size, or a 32-bit integer), and a final end byte." width="96%" fig-align="center"}
 
 - BSON includes some additional types that are not part of JSON.
-    - in particular, a type called ObjectID for unique id values.
+    - in particular, a type called ObjectId for unique id values.
 - Each MongoDB document is a BSON object.
 
 ## The `_id` Field
@@ -364,7 +364,7 @@ delete("session:8f3a")
     - it is the key in the key/value pair
 - If you create a document without an `_id` field:
     - MongoDB adds the field for you
-    - assigns it a unique BSON ObjectID
+    - assigns it a unique BSON ObjectId
 
 ## MongoDB Terminology
 
@@ -553,6 +553,8 @@ Actor(actor_id, movie_id) &emsp; Director(director_id, movie_id)
 
 ## Sample Person and Oscar Documents
 
+**Person**
+
 ```json
 { _id: "0000059",
   name: "Laurence Olivier",
@@ -563,7 +565,9 @@ Actor(actor_id, movie_id) &emsp; Director(director_id, movie_id)
 }
 ```
 
-::: {.fragment}
+::: {.fragment style="margin-top: 1.2em;"}
+**Oscar**
+
 ```json
 { _id: ObjectId("528bf38ce6d3df97b49a0569"),
   year: 2013,
@@ -574,4 +578,6 @@ Actor(actor_id, movie_id) &emsp; Director(director_id, movie_id)
            name: "Lincoln" }
 }
 ```
+
+- Oscars have no natural key, so we insert them without an `_id` and MongoDB assigns an ObjectId.
 :::
