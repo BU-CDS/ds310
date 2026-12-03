@@ -653,32 +653,30 @@ Data Science 310
 <li>one exception: specify fields to include, and exclude <code>_id</code></li>
 </ul></li>
 </ul>
-</section>
-<section id="iterating-over-the-results-of-a-query" class="slide level2">
-<h2>Iterating Over the Results of a Query</h2>
-<ul>
-<li>db.<em>collection</em>.find() returns a cursor that can be used to iterate over the results of a query</li>
-<li>In the MongoDB shell, if you don’t assign the cursor to a variable, it will automatically be used to print up to 20 results.
-<ul>
-<li>if more than 20, use the command <code>it</code> to continue the iteration</li>
-</ul></li>
-<li>Another way to view all of the result documents:
-<ul>
-<li>assign the cursor to a variable:</li>
-</ul></li>
-</ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb29-1"><a aria-label="1"></a>var cursor = db.movies.find({ year: 2000 })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="sub">
-<ul>
-<li>use the following method call to print each result document in JSON:</li>
-</ul>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb30-1"><a aria-label="1"></a>cursor.forEach(printjson)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="images/L23-NoSQL2/cursor.svg" class="quarto-figure quarto-figure-center" style="width:96.0%" alt="A long row of query results. The first twenty are printed automatically; the cursor marks where the next twenty begin, which are printed when you type it."></p>
-</figure>
-</div>
+<!-- Slide omitted (mongo-shell cursor iteration)
+## Iterating Over the Results of a Query
+
+- db.*collection*.find() returns a cursor that can be used to iterate over the results of a query
+- In the MongoDB shell, if you don't assign the cursor to a variable, it will automatically be used to print up to 20 results.
+    - if more than 20, use the command `it` to continue the iteration
+- Another way to view all of the result documents:
+    - assign the cursor to a variable:
+
+```text
+var cursor = db.movies.find({ year: 2000 })
+```
+
+::: {.sub}
+- use the following method call to print each result document in JSON:
+:::
+
+```text
+cursor.forEach(printjson)
+```
+
+
+![](images/L23-NoSQL2/cursor.svg){.nostretch fig-alt="A long row of query results. The first twenty are printed automatically; the cursor marks where the next twenty begin, which are printed when you type it." width="96%" fig-align="center"}
+-->
 </section>
 <section id="aggregation" class="slide level2">
 <h2>Aggregation</h2>
@@ -707,8 +705,8 @@ Data Science 310
 <li>ex: how many R-rated movies are shorter than 90 minutes?</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb31-1"><a aria-label="1"></a>db.movies.countDocuments({ rating: "R",</span>
-<span id="cb31-2"><a aria-label="2"></a>                           runtime: { $lt: 90 }})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb29-1"><a aria-label="1"></a>db.movies.countDocuments({ rating: "R",</span>
+<span id="cb29-2"><a aria-label="2"></a>                           runtime: { $lt: 90 }})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>db.<em>collection</em>.distinct(<code>&lt;field&gt;</code>, <code>&lt;selection&gt;</code>)
 <ul>
@@ -717,9 +715,9 @@ Data Science 310
 <li>ex: which actors have been in one or more of the top 10 grossing movies?</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb32-1"><a aria-label="1"></a>db.movies.distinct("actors.name",</span>
-<span id="cb32-2"><a aria-label="2"></a>                   { earnings_rank: { $lte: 10 }}</span>
-<span id="cb32-3"><a aria-label="3"></a>                  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb30-1"><a aria-label="1"></a>db.movies.distinct("actors.name",</span>
+<span id="cb30-2"><a aria-label="2"></a>                   { earnings_rank: { $lte: 10 }}</span>
+<span id="cb30-3"><a aria-label="3"></a>                  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="aggregation-pipeline" class="slide level2">
 <h2>Aggregation Pipeline</h2>
@@ -735,11 +733,11 @@ Data Science 310
 <li>produces a new set of documents as output</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb33-1"><a aria-label="1"></a>db.collection.aggregate([</span>
-<span id="cb33-2"><a aria-label="2"></a>  { &lt;pipeline-op1&gt;: &lt;pipeline-expression1&gt; },</span>
-<span id="cb33-3"><a aria-label="3"></a>  { &lt;pipeline-op2&gt;: &lt;pipeline-expression2&gt; },</span>
-<span id="cb33-4"><a aria-label="4"></a>  ...,</span>
-<span id="cb33-5"><a aria-label="5"></a>  { &lt;pipeline-opN&gt;: &lt;pipeline-expressionN&gt; } ])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb31-1"><a aria-label="1"></a>db.collection.aggregate([</span>
+<span id="cb31-2"><a aria-label="2"></a>  { &lt;pipeline-op1&gt;: &lt;pipeline-expression1&gt; },</span>
+<span id="cb31-3"><a aria-label="3"></a>  { &lt;pipeline-op2&gt;: &lt;pipeline-expression2&gt; },</span>
+<span id="cb31-4"><a aria-label="4"></a>  ...,</span>
+<span id="cb31-5"><a aria-label="5"></a>  { &lt;pipeline-opN&gt;: &lt;pipeline-expressionN&gt; } ])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="r-stack">
 <p><img data-src="images/L23-NoSQL2/pipeline-diagram-1.png" class="fragment" style="width:100.0%"></p>
 <p><img data-src="images/L23-NoSQL2/pipeline-diagram-2.png" class="fragment" style="width:100.0%"></p>
@@ -750,10 +748,10 @@ Data Science 310
 </section>
 <section id="aggregation-pipeline-example" class="slide level2">
 <h2>Aggregation Pipeline Example</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb34-1"><a aria-label="1"></a>db.orders.aggregate([</span>
-<span id="cb34-2"><a aria-label="2"></a> { $match: { status: "A" } },</span>
-<span id="cb34-3"><a aria-label="3"></a> { $group: { _id: "$cust_id", total: { $sum: "$amount"} } }</span>
-<span id="cb34-4"><a aria-label="4"></a>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb32-1"><a aria-label="1"></a>db.orders.aggregate([</span>
+<span id="cb32-2"><a aria-label="2"></a> { $match: { status: "A" } },</span>
+<span id="cb32-3"><a aria-label="3"></a> { $group: { _id: "$cust_id", total: { $sum: "$amount"} } }</span>
+<span id="cb32-4"><a aria-label="4"></a>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="r-stack">
 <p><img data-src="images/L23-NoSQL2/agg-example-1.png" style="width:85.0%"></p>
 <p><img data-src="images/L23-NoSQL2/agg-example-2.png" class="fragment" style="width:85.0%"></p>
@@ -768,13 +766,13 @@ Data Science 310
 <li>Example of a single-stage pipeline using $project:</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb35-1"><a aria-label="1"></a>db.people.aggregate([</span>
-<span id="cb35-2"><a aria-label="2"></a>    { $project: {</span>
-<span id="cb35-3"><a aria-label="3"></a>          name: 1,</span>
-<span id="cb35-4"><a aria-label="4"></a>          whereBorn: "$pob",</span>
-<span id="cb35-5"><a aria-label="5"></a>          yearBorn: { $substrCP: ["$dob", 0, 4] }</span>
-<span id="cb35-6"><a aria-label="6"></a>      }</span>
-<span id="cb35-7"><a aria-label="7"></a>    } ])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb33-1"><a aria-label="1"></a>db.people.aggregate([</span>
+<span id="cb33-2"><a aria-label="2"></a>    { $project: {</span>
+<span id="cb33-3"><a aria-label="3"></a>          name: 1,</span>
+<span id="cb33-4"><a aria-label="4"></a>          whereBorn: "$pob",</span>
+<span id="cb33-5"><a aria-label="5"></a>          yearBorn: { $substrCP: ["$dob", 0, 4] }</span>
+<span id="cb33-6"><a aria-label="6"></a>      }</span>
+<span id="cb33-7"><a aria-label="7"></a>    } ])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment sub" data-fragment-index="1">
 <ul>
 <li>for each document in the people collection, extracts:</li>
@@ -811,17 +809,17 @@ Data Science 310
 <ul>
 <li><code>$group</code> – like GROUP BY in SQL</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb36-1"><a aria-label="1"></a>$group: { _id: &lt;field or fields to group by&gt;,</span>
-<span id="cb36-2"><a aria-label="2"></a>          &lt;computed-field-1&gt;,</span>
-<span id="cb36-3"><a aria-label="3"></a>          ..., &lt;computed-field-N&gt; }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb34-1"><a aria-label="1"></a>$group: { _id: &lt;field or fields to group by&gt;,</span>
+<span id="cb34-2"><a aria-label="2"></a>          &lt;computed-field-1&gt;,</span>
+<span id="cb34-3"><a aria-label="3"></a>          ..., &lt;computed-field-N&gt; }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="fragment sub">
 <ul>
 <li>example: compute the number of movies with each rating</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb37-1"><a aria-label="1"></a>db.movies.aggregate([</span>
-<span id="cb37-2"><a aria-label="2"></a>    { $group: { _id: "$rating",</span>
-<span id="cb37-3"><a aria-label="3"></a>                numMovies: { $sum: 1 }</span>
-<span id="cb37-4"><a aria-label="4"></a>              } } ])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb35-1"><a aria-label="1"></a>db.movies.aggregate([</span>
+<span id="cb35-2"><a aria-label="2"></a>    { $group: { _id: "$rating",</span>
+<span id="cb35-3"><a aria-label="3"></a>                numMovies: { $sum: 1 }</span>
+<span id="cb35-4"><a aria-label="4"></a>              } } ])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="fragment sub">
 <ul>
@@ -848,7 +846,7 @@ Data Science 310
 <ul>
 <li><code>$match</code> – selects documents according to some criteria</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb38-1"><a aria-label="1"></a>$match: &lt;selection&gt;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb36-1"><a aria-label="1"></a>$match: &lt;selection&gt;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="sub">
 <ul>
 <li>where <code>&lt;selection&gt;</code> has identical syntax to the selection documents used by db.<em>collection</em>.find()</li>
@@ -865,7 +863,7 @@ Data Science 310
 </ul></li>
 <li>See the MongoDB manual for more detail:</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb39-1"><a aria-label="1"></a>mongodb.com/docs/manual/reference/operator/aggregation</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb37-1"><a aria-label="1"></a>mongodb.com/docs/manual/reference/operator/aggregation</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="example-of-a-three-stage-pipeline" class="slide level2">

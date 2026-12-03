@@ -4788,13 +4788,6 @@
     "text": "Projections (cont.)\n\nThe _id field is returned unless you explicitly exclude it.\n\n&gt; db.movies.find({ rating: \"R\", year: 2011 },\n                 { name: 1 })\n{ \"_id\" : \"1411697\", \"name\" : \"The Hangover Part II\" }\n{ \"_id\" : \"1478338\", \"name\" : \"Bridesmaids\" }\n{ \"_id\" : \"1532503\", \"name\" : \"Beginners\" }\n\n&gt; db.movies.find({ rating: \"R\", year: 2011 },\n                 { name: 1, _id: 0 })\n{ \"name\" : \"The Hangover Part II\" }\n{ \"name\" : \"Bridesmaids\" }\n{ \"name\" : \"Beginners\" }\n\nA given projection should either have:\n\nall values of 1: specifying the fields to include\nall values of 0: specifying the fields to exclude\none exception: specify fields to include, and exclude _id"
   },
   {
-    "objectID": "L23-NoSQL2.html#iterating-over-the-results-of-a-query",
-    "href": "L23-NoSQL2.html#iterating-over-the-results-of-a-query",
-    "title": "NoSQL II: MongoDB Queries and Replication",
-    "section": "Iterating Over the Results of a Query",
-    "text": "Iterating Over the Results of a Query\n\ndb.collection.find() returns a cursor that can be used to iterate over the results of a query\nIn the MongoDB shell, if you don’t assign the cursor to a variable, it will automatically be used to print up to 20 results.\n\nif more than 20, use the command it to continue the iteration\n\nAnother way to view all of the result documents:\n\nassign the cursor to a variable:\n\n\nvar cursor = db.movies.find({ year: 2000 })\n\n\nuse the following method call to print each result document in JSON:\n\n\ncursor.forEach(printjson)"
-  },
-  {
     "objectID": "L23-NoSQL2.html#aggregation",
     "href": "L23-NoSQL2.html#aggregation",
     "title": "NoSQL II: MongoDB Queries and Replication",
