@@ -1,5 +1,5 @@
 ---
-title: "NoSQL II: Mongo DB Queries"
+title: "NoSQL II: MongoDB Queries and Replication"
 author: "Data Science 310"
 institute: "Boston University"
 # Based on notes by David G. Sullivan, Ph.D. 
@@ -15,7 +15,32 @@ format:
     chalkboard: true
 ---
 
-## Sample Movie Document
+## Today: Putting MongoDB to Work
+
+- Last time: why NoSQL arose, and how a document database models data
+    - we designed a MongoDB version of our movie database: `movies`, `people`, `oscars`
+
+::: {.fragment}
+- Today we use that design to answer two questions:
+:::
+
+::: {.fragment}
+1. **How do we query a document database?**
+    - selection and projection with `find()`, compared with SQL
+    - aggregation: single-purpose methods and the aggregation pipeline
+:::
+
+::: {.fragment}
+2. **How does MongoDB run on a cluster?**
+    - replication, read preferences, and consistency
+    - failover and sharding
+:::
+
+::: {.fragment}
+- Goal: you should be able to translate a simple SQL query into MongoDB, and explain what you give up when you read from a secondary.
+:::
+
+## Recall: Sample Movie Document
 
 ::: {.r-stack}
 ![](images/L23-NoSQL2/movie-doc-1.png){width="70%"}
@@ -27,7 +52,7 @@ format:
 ![](images/L23-NoSQL2/movie-doc-4.png){.fragment width="70%"}
 :::
 
-## Sample Person and Oscar Documents
+## Recall: Sample Person and Oscar Documents
 
 ::: {.r-stack}
 ![](images/L23-NoSQL2/person-oscar-1.png){width="80%"}
@@ -80,6 +105,16 @@ db.movies.find({ rating: "R" }, { name: 1 })
 ```
 :::
 
+## Selection and Projection
+
+```text
+db.movies.find({ rating: "R" }, { name: 1 })
+```
+
+![](images/L23-NoSQL2/select-project.svg){.nostretch fig-alt="The movies collection holds four documents, two of them rated R. Selection with rating R keeps those two documents. Projection with name 1 then keeps only their _id and name fields." width="98%" fig-align="center"}
+
+- The selection document chooses *which documents* are returned; the projection document chooses *which of their fields*.
+
 ## Comparison with SQL
 
 - Example: find the names and runtimes of all R-rated movies that were released in 2000.
@@ -125,7 +160,7 @@ db.movies.find({ earnings_rank: { $lte: 200 }})
 
 ## Query Selection Criteria (cont.)
 
-- Logical operators: `$and`, `$or`, `$not`, `$nor`
+- Logical operators: `$and`, `$or`, `$nor`
     - take an *array* of selection subdocuments
     - example: find all movies rated R or PG-13:
 
@@ -147,6 +182,11 @@ db.movies.find({ $nor: [ { rating: "R" },
 ```
 :::
 
+::: {.fragment}
+- `$not` is different: it negates a single operator subdocument.
+    - example: `{ runtime: { $not: { $lt: 90 } } }`
+:::
+
 ## Query Selection Criteria (cont.)
 
 - To test for set-membership or lack thereof: `$in`, `$nin`
@@ -157,16 +197,16 @@ db.movies.find({ rating: { $in: ["R", "PG-13"] }
               })
 ```
 
-::: {.sub}
+::: {.fragment .sub}
 - example: find all movies *except* those rated R or PG-13:
-:::
 
 ```text
 db.movies.find({ rating: { $nin: ["R", "PG-13"] }
               })
 ```
+:::
 
-::: {.sub}
+::: {.fragment .sub}
 - ***note:*** `$in`/`$nin` is generally more efficient than `$or`/`$nor`
 :::
 
@@ -206,6 +246,9 @@ db.movies.find({ rating: "R",
                })
 ```
 
+
+![](images/L23-NoSQL2/and-filter.svg){.nostretch fig-alt="Four movies checked against both conditions. Gladiator is rated R but too long, Toy Story is short but rated G, Avatar fails both. Only Borat, rated R and 84 minutes long, satisfies both and is selected." width="98%" fig-align="center"}
+
 ## Logical AND (cont.)
 
 - `$and` is needed if the subconditions involve the same field
@@ -218,6 +261,10 @@ db.oscars.find({ year: { $gte: 1990 },
                  year: { $lte: 1999 }
                })
 ```
+
+::: {.sub}
+- no error, but the second `year` replaces the first, so we get *every* Oscar through 1999
+:::
 
 ::: {.sub}
 - one option that would work:
@@ -240,20 +287,23 @@ db.oscars.find({ year: { $gte: 1990, $lte: 1999 }
 
 ## Pattern Matching
 
-- Use a pattern surrounded with //
+- Use a *regular expression* surrounded with //
     - example: find all people born in Boston
 
 ```text
 db.people.find({ pob: /Boston,/ })
 ```
 
-- Can use a `*` wildcard character to indicate 0 or more characters.
-    - equivalent to % in SQL
-- You get a `*` wildcard by default on either end of the pattern.
-    - example: `/Boston,/` is the same as `/*Boston,*/`
-    - use: `^` to match the beginning of the value, `$` to match the end of the value
-        - `/Boston,/` would match "South Boston, Mass"
-        - `/^Boston,/` would not, because the `^` indicates "Boston" must be at the start of the value
+- A pattern matches if it occurs *anywhere* in the value.
+    - no wildcards are needed at either end
+    - equivalent to `LIKE '%Boston,%'` in SQL
+- Use `^` to match the beginning of the value, `$` to match the end of the value
+    - `/Boston,/` would match "South Boston, Mass"
+    - `/^Boston,/` would not, because the `^` indicates "Boston" must be at the start of the value
+- Within a pattern:
+    - `.` matches any single character (like `_` in SQL)
+    - `.*` matches 0 or more characters (like `%` in SQL)
+    - example: `/^Boston,.*USA$/`
 
 ## Queries on Arrays/Subdocuments
 
@@ -283,9 +333,11 @@ db.movies.find( { genre: "N"} )
 
 - Given that we actually store the genres as a single string (e.g., "NCF"), how would we find animated movies?
 
+::: {.fragment}
 ```text
 db.movies.find( { genre: /N/ } )
 ```
+:::
 
 ## Queries on Arrays/Subdocuments (cont.)
 
@@ -308,6 +360,8 @@ db.movies.find( { genre: /N/ } )
 
 - ***Note**:* When using dot notation, the field name must be surrounded by quotes.
 
+![](images/L23-NoSQL2/dot-notation.svg){.nostretch fig-alt="Left: in an Oscar document, movie.name refers to the name field inside the movie subdocument. Right: in a movie document, actors.name refers to the name field of each element of the actors array, and matches if any element matches." width="96%" fig-align="center"}
+
 ## Queries on Arrays/Subdocuments (cont.)
 
 - example: find all movies in which Tom Hanks has acted:
@@ -315,7 +369,7 @@ db.movies.find( { genre: /N/ } )
 ```text
 > db.movies.find( { "actors.name": "Tom Hanks"} )
 { _id: "0107818", name: "Philadelphia", year: 1993,
-  rating: "PG-13", runtime: 125, genre: "D"
+  rating: "PG-13", runtime: 125, genre: "D",
   actors: [ { id: "0000158",
               name: "Tom Hanks" },
             { id: "0000243",
@@ -326,7 +380,7 @@ db.movies.find( { genre: /N/ } )
                  name: "Jonathan Demme" } ]
 }
 { _id: "0109830", name: "Forrest Gump", year: 1994,
-  rating: "PG-13", runtime: 142, genre: "CD"
+  rating: "PG-13", runtime: 142, genre: "CD",
   actors: [ { id: "0000158",
               name: "Tom Hanks" },
             ...
@@ -397,6 +451,9 @@ var cursor = db.movies.find({ year: 2000 })
 cursor.forEach(printjson)
 ```
 
+
+![](images/L23-NoSQL2/cursor.svg){.nostretch fig-alt="A long row of query results. The first twenty are printed automatically; the cursor marks where the next twenty begin, which are printed when you type it." width="96%" fig-align="center"}
+
 ## Aggregation
 
 - Recall the aggregate operators in SQL: AVG(), SUM(), etc.
@@ -404,17 +461,20 @@ cursor.forEach(printjson)
 - MongoDB supports several approaches to aggregation:
     - single-purpose aggregation methods
     - an aggregation pipeline
-    - map-reduce
+
+
+![](images/L23-NoSQL2/aggregate.svg){.nostretch fig-alt="Four movie documents with runtimes 162, 125, 142 and 124 are combined by an average-runtime computation into one result, 138.25." width="96%" fig-align="center"}
 
 ## Single-Purpose Aggregation Methods
 
-- db.*collection*.count(`<selection>`)
+- db.*collection*.countDocuments(`<selection>`)
     - returns the number of documents in the collection that satisfy the specified selection document
+    - replaces the older count() method, which is deprecated
     - ex: how many R-rated movies are shorter than 90 minutes?
 
 ```text
-db.movies.count({ rating: "R",
-                  runtime: { $lt: 90 }})
+db.movies.countDocuments({ rating: "R",
+                           runtime: { $lt: 90 }})
 ```
 
 - db.*collection*.distinct(`<field>`, `<selection>`)
@@ -431,17 +491,18 @@ db.movies.distinct("actors.name",
 ## Aggregation Pipeline
 
 - A more general-purpose and flexible approach to aggregation is to use a *pipeline* of aggregation operations.
+    - the stages are passed to aggregate() as an *array*
 - Each stage of the pipeline:
     - takes a set of documents as input
     - applies a *pipeline operator* to those documents, which transforms / filters / aggregates them in some way
     - produces a new set of documents as output
 
 ```text
-db.collection.aggregate(
+db.collection.aggregate([
   { <pipeline-op1>: <pipeline-expression1> },
   { <pipeline-op2>: <pipeline-expression2> },
   ...,
-  { <pipeline-opN>: <pipeline-expressionN> })
+  { <pipeline-opN>: <pipeline-expressionN> } ])
 ```
 
 ::: {.r-stack}
@@ -459,10 +520,10 @@ db.collection.aggregate(
 ## Aggregation Pipeline Example
 
 ```text
-db.orders.aggregate(
+db.orders.aggregate([
  { $match: { status: "A" } },
  { $group: { _id: "$cust_id", total: { $sum: "$amount"} } }
-)
+])
 ```
 
 ::: {.r-stack}
@@ -479,13 +540,13 @@ db.orders.aggregate(
     - Example of a single-stage pipeline using $project:
 
 ```text
-db.people.aggregate(
+db.people.aggregate([
     { $project: {
           name: 1,
           whereBorn: "$pob",
-          yearBorn: { $substr: ["$dob", 0, 4] }
+          yearBorn: { $substrCP: ["$dob", 0, 4] }
       }
-    })
+    } ])
 ```
 
 ::: {.fragment .sub fragment-index=1}
@@ -526,10 +587,10 @@ $group: { _id: <field or fields to group by>,
 - example: compute the number of movies with each rating
 
 ```text
-db.movies.aggregate(
+db.movies.aggregate([
     { $group: { _id: "$rating",
                 numMovies: { $sum: 1 }
-              } } )
+              } } ])
 ```
 :::
 
@@ -568,21 +629,21 @@ $match: <selection>
 - See the MongoDB manual for more detail:
 
 ```text
-docs.mongodb.org/manual/reference/operator/aggregation
+mongodb.com/docs/manual/reference/operator/aggregation
 ```
 :::
 
 ## Example of a Three-Stage Pipeline
 
-::: {.r-stack}
-![](images/L23-NoSQL2/three-stage-1.png){width="90%"}
-
-![](images/L23-NoSQL2/three-stage-2.png){.fragment width="90%" fragment-index=1}
-
-![](images/L23-NoSQL2/three-stage-3.png){.fragment width="90%" fragment-index=2}
-
-![](images/L23-NoSQL2/three-stage-4.png){.fragment width="90%" fragment-index=3}
-:::
+```{=html}
+<pre class="three-stage" style="font-size: 1em; line-height: 1.25; width: auto; margin: 0.2em 0 0.6em 2em; box-shadow: none;"><code>db.movies.aggregate([
+   <span class="fragment highlight-current-red" data-fragment-index="1">{ $match: { year: 2013 }}</span>,
+   <span class="fragment highlight-current-red" data-fragment-index="2">{ $project: { _id: 0,
+                 movie: "$name",
+                 actor: "$actors.name" } }</span>,
+   <span class="fragment highlight-current-red" data-fragment-index="3">{ $unwind: "$actor" }</span>
+])</code></pre>
+```
 
 - What does each stage do?
 
@@ -601,17 +662,20 @@ docs.mongodb.org/manual/reference/operator/aggregation
 - `$unwind`: turn each movie's document into a set of documents, one for each actor in the array of actors
 :::
 
-## Map-Reduce
+## Example of a Three-Stage Pipeline (cont.)
 
-- MongoDB includes support for map-reduce.
-    - also defines a pipeline, but it's more flexible
-        - example: allows for user-defined pipeline functions
-    - in MongoDB, this can be less efficient than the pipeline operators for many types of aggregation
-    - **deprecated in the latest version**
-    - **instead, have added pipeline operators that allow for more flexibility**
+- Here is what one movie from 2013 looks like after each stage:
+
+![](images/L23-NoSQL2/stage-results.svg){.nostretch fig-alt="Three panels. After $match: the full Gravity document, with an actors array. After $project: a document with just movie Gravity and an actor array of two names. After $unwind: two documents, one for each actor." width="98%" fig-align="center"}
+
+- Why unwind? Once there is one document per actor, a later `$group` stage can group by actor.
+    - for example, to count the 2013 movies that each actor appeared in
 
 ## Recall: Types of Replication
 
+:::: {.columns}
+::: {.column width="62%"}
+- So far: queries against a single MongoDB server. Now: how MongoDB runs on a *cluster*.
 - *Synchronous replication:* transactions are guaranteed to see the most up-to-date value of an item.
     - read-any, write-all
     - voting
@@ -619,15 +683,23 @@ docs.mongodb.org/manual/reference/operator/aggregation
 - *Asynchronous replication:* transactions may not see the most up-to-date value.
     - primary-site
     - peer-to-peer
+:::
+
+::: {.column width="38%"}
+![](images/L22-NoSQL1/cluster.svg){fig-alt="Three commodity machines, each with a CPU and a locally attached disk, connected by a high-bandwidth interconnect." width="100%"}
+:::
+::::
 
 ## Replication in MongoDB
 
 - MongoDB uses primary-site replication.
-    - one replica is designated the *primary* or *master* replica
+    - one replica is designated the *primary* replica
     - all writes go to it
     - the other replicas (the *secondaries*) can only be read
     - changes to the primary are propagated asynchronously to the secondaries
 - A *replica set* is a group of MongoDB server processes that host the same set of documents.
+
+![](images/L23-NoSQL2/replica-set.svg){.nostretch fig-alt="A client sends all writes, and by default its reads, to the primary of a replica set. The primary's log entries flow asynchronously to two secondaries." width="88%" fig-align="center"}
 
 ## Replication and Reads
 
@@ -662,11 +734,13 @@ docs.mongodb.org/manual/reference/operator/aggregation
     - a secondary may not yet have the latest value, but it will eventually get it
     - in the meantime, a given read may get stale data
 
+![](images/L23-NoSQL2/stale-read.svg){.nostretch fig-alt="Client 1 sets earnings_rank to 2 on the primary. The log entry has not yet been applied at the secondary, so client 2, reading from the secondary, still gets earnings_rank 1: stale data." width="92%" fig-align="center"}
+
 ## More Detail About Writes
 
 - All writes go to the primary.
 - After applying a write, the primary also logs it.
-- Copies of the log are periodically sent to the secondaries, which apply the writes to their replicas.
+- The secondaries continuously copy new entries from the primary's log and apply those writes to their own replicas.
 - To provide increased consistency for clients reading from secondaries, specify a special *write concern* value.
     - allows you to specify the number of replica-set members that must acknowledge the write before the write operation returns to the client
 
@@ -676,6 +750,8 @@ docs.mongodb.org/manual/reference/operator/aggregation
 - In such cases, the system performs automatic *failover*.
     - the secondaries hold an *election* to select a new primary
     - can give secondaries priorities that affect their likelihood of becoming the new primary
+
+![](images/L23-NoSQL2/failover.svg){.nostretch fig-alt="Two panels. First, the primary becomes unreachable and the two secondaries hold an election. Second, one secondary has become the new primary, accepts writes, and sends log entries to the other secondary." width="96%" fig-align="center"}
 
 ## Sharding in MongoDB
 
@@ -687,5 +763,47 @@ docs.mongodb.org/manual/reference/operator/aggregation
 ![](images/L23-NoSQL2/sharding.png){width="42%" fig-align="center"}
 
 ::: {.aside}
-http://docs.mongodb.org/manual/core/sharding-introduction/
+https://www.mongodb.com/docs/manual/sharding/
 :::
+
+## Sharding in MongoDB (cont.)
+
+- Each sharded collection has a *shard key*: a field (or fields) whose value determines which shard holds a given document.
+    - documents are divided up by ranges of key values, or by a hash of the key
+    - example: the movies collection, sharded by ranges of `year`
+
+![](images/L23-NoSQL2/shard-ranges.svg){.nostretch fig-alt="Three shards holding movie documents: shard A has movies with year before 1980, shard B has 1980 through 1999, and shard C has 2000 and later." width="96%" fig-align="center"}
+
+- Choosing a good shard key is an important part of data modeling.
+
+## Routing Queries to Shards
+
+- Clients send their queries to a *router*, which forwards them to the shards.
+
+::: {.fragment .sub fragment-index=1}
+- if a query specifies the shard key, it is sent only to the shard(s) that could hold matching documents
+:::
+
+::: {.fragment .sub fragment-index=2}
+- otherwise, it must be sent to *every* shard, and the results merged
+:::
+
+::: {.r-stack}
+![](images/L23-NoSQL2/shard-targeted.svg){.nostretch .fragment fragment-index=1 fig-alt="A query for movies with year 2009 includes the shard key, so the router sends it only to shard C, which holds years 2000 and later." width="96%"}
+
+![](images/L23-NoSQL2/shard-broadcast.svg){.nostretch .fragment fragment-index=2 fig-alt="A query for R-rated movies does not include the shard key, so the router sends it to all three shards; each holds one matching movie." width="96%"}
+:::
+
+## Summary
+
+- Queries: db.*collection*.find(`<selection>`, `<projection>`)
+    - one collection per query
+    - selection documents: field values, operators like `$lte` and `$in`, patterns, dot notation
+- Aggregation:
+    - single-purpose methods: countDocuments(), distinct()
+    - a pipeline of stages: `$match`, `$project`, `$group`, `$unwind`, &hellip;
+- Replication: primary-site and asynchronous
+    - reading from the primary gives strict consistency
+    - reading from a secondary can be faster, but gives only eventual consistency
+    - automatic failover when the primary becomes inaccessible
+- Sharding: documents are divided among servers according to a shard key
