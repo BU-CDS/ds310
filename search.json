@@ -284,14 +284,14 @@
     "href": "L22-NoSQL1.html#bson",
     "title": "NoSQL: Overview",
     "section": "BSON",
-    "text": "BSON\n\nMongoDB actually uses BSON.\n\na binary representation of JSON\nBSON = marshalled JSON!\n\n\n\n\n\n\n\n\nBSON includes some additional types that are not part of JSON.\n\nin particular, a type called ObjectID for unique id values.\n\nEach MongoDB document is a BSON object."
+    "text": "BSON\n\nMongoDB actually uses BSON.\n\na binary representation of JSON\nBSON = marshalled JSON!\n\n\n\n\n\n\n\n\nBSON includes some additional types that are not part of JSON.\n\nin particular, a type called ObjectId for unique id values.\n\nEach MongoDB document is a BSON object."
   },
   {
     "objectID": "L22-NoSQL1.html#the-_id-field",
     "href": "L22-NoSQL1.html#the-_id-field",
     "title": "NoSQL: Overview",
     "section": "The _id Field",
-    "text": "The _id Field\n\nEvery MongoDB document must have an _id field.\n\nits value must be unique within the collection\nacts as the primary key of the collection\nit is the key in the key/value pair\n\nIf you create a document without an _id field:\n\nMongoDB adds the field for you\nassigns it a unique BSON ObjectID"
+    "text": "The _id Field\n\nEvery MongoDB document must have an _id field.\n\nits value must be unique within the collection\nacts as the primary key of the collection\nit is the key in the key/value pair\n\nIf you create a document without an _id field:\n\nMongoDB adds the field for you\nassigns it a unique BSON ObjectId"
   },
   {
     "objectID": "L22-NoSQL1.html#mongodb-terminology",
@@ -382,7 +382,7 @@
     "href": "L22-NoSQL1.html#sample-person-and-oscar-documents",
     "title": "NoSQL: Overview",
     "section": "Sample Person and Oscar Documents",
-    "text": "Sample Person and Oscar Documents\n{ _id: \"0000059\",\n  name: \"Laurence Olivier\",\n  dob: \"1907-5-22\",\n  pob: \"Dorking, Surrey, England, UK\",\n  hasActed: true,\n  hasDirected: true\n}\n\n{ _id: ObjectId(\"528bf38ce6d3df97b49a0569\"),\n  year: 2013,\n  type: \"BEST-ACTOR\",\n  person: { id: \"0000358\",\n            name: \"Daniel Day-Lewis\" },\n  movie: { id: \"0443272\",\n           name: \"Lincoln\" }\n}"
+    "text": "Sample Person and Oscar Documents\nPerson\n{ _id: \"0000059\",\n  name: \"Laurence Olivier\",\n  dob: \"1907-5-22\",\n  pob: \"Dorking, Surrey, England, UK\",\n  hasActed: true,\n  hasDirected: true\n}\n\nOscar\n{ _id: ObjectId(\"528bf38ce6d3df97b49a0569\"),\n  year: 2013,\n  type: \"BEST-ACTOR\",\n  person: { id: \"0000358\",\n            name: \"Daniel Day-Lewis\" },\n  movie: { id: \"0443272\",\n           name: \"Lincoln\" }\n}\n\nOscars have no natural key, so we insert them without an _id and MongoDB assigns an ObjectId."
   },
   {
     "objectID": "L20-Distributed2.html#recall-fragmentation-sharding",

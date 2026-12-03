@@ -688,7 +688,7 @@ Sadalage and Fowler, *NoSQL Distilled*\
 <ul>
 <li>BSON includes some additional types that are not part of JSON.
 <ul>
-<li>in particular, a type called ObjectID for unique id values.</li>
+<li>in particular, a type called ObjectId for unique id values.</li>
 </ul></li>
 <li>Each MongoDB document is a BSON object.</li>
 </ul>
@@ -705,7 +705,7 @@ Sadalage and Fowler, *NoSQL Distilled*\
 <li>If you create a document without an <code>_id</code> field:
 <ul>
 <li>MongoDB adds the field for you</li>
-<li>assigns it a unique BSON ObjectID</li>
+<li>assigns it a unique BSON ObjectId</li>
 </ul></li>
 </ul>
 </section>
@@ -931,6 +931,7 @@ Actor(actor_id, movie_id)   Director(director_id, movie_id)</p>
 </section>
 <section id="sample-person-and-oscar-documents" class="slide level2">
 <h2>Sample Person and Oscar Documents</h2>
+<p><strong>Person</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource json number-lines code-with-copy"><code class="sourceCode json"><span id="cb6-1"><a aria-label="1"></a><span class="fu">{</span> <span class="er">_id</span><span class="fu">:</span> <span class="st">"0000059"</span><span class="fu">,</span></span>
 <span id="cb6-2"><a aria-label="2"></a>  <span class="er">name</span><span class="fu">:</span> <span class="st">"Laurence Olivier"</span><span class="fu">,</span></span>
 <span id="cb6-3"><a aria-label="3"></a>  <span class="er">dob</span><span class="fu">:</span> <span class="st">"1907-5-22"</span><span class="fu">,</span></span>
@@ -938,7 +939,8 @@ Actor(actor_id, movie_id)   Director(director_id, movie_id)</p>
 <span id="cb6-5"><a aria-label="5"></a>  <span class="er">hasActed</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
 <span id="cb6-6"><a aria-label="6"></a>  <span class="er">hasDirected</span><span class="fu">:</span> <span class="kw">true</span></span>
 <span id="cb6-7"><a aria-label="7"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="fragment">
+<div class="fragment" style="margin-top: 1.2em;">
+<p><strong>Oscar</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource json number-lines code-with-copy"><code class="sourceCode json"><span id="cb7-1"><a aria-label="1"></a><span class="fu">{</span> <span class="er">_id</span><span class="fu">:</span> <span class="er">ObjectId(</span><span class="st">"528bf38ce6d3df97b49a0569"</span><span class="er">)</span><span class="fu">,</span></span>
 <span id="cb7-2"><a aria-label="2"></a>  <span class="er">year</span><span class="fu">:</span> <span class="dv">2013</span><span class="fu">,</span></span>
 <span id="cb7-3"><a aria-label="3"></a>  <span class="er">type</span><span class="fu">:</span> <span class="st">"BEST-ACTOR"</span><span class="fu">,</span></span>
@@ -947,6 +949,9 @@ Actor(actor_id, movie_id)   Director(director_id, movie_id)</p>
 <span id="cb7-6"><a aria-label="6"></a>  <span class="er">movie</span><span class="fu">:</span> <span class="fu">{</span> <span class="er">id</span><span class="fu">:</span> <span class="st">"0443272"</span><span class="fu">,</span></span>
 <span id="cb7-7"><a aria-label="7"></a>           <span class="er">name</span><span class="fu">:</span> <span class="st">"Lincoln"</span> <span class="fu">}</span></span>
 <span id="cb7-8"><a aria-label="8"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Oscars have no natural key, so we insert them without an <code>_id</code> and MongoDB assigns an ObjectId.</li>
+</ul>
 </div>
 
 
