@@ -67,4 +67,4 @@ reveal.js deck.
 - [Processing Distributed Data Using MapReduce](L21-MapReduce.html)
 - [NoSQL: Overview and a First Look at MongoDB](L22-NoSQL1.html)
 - [NoSQL II: MongoDB Queries and Replication](L23-NoSQL2.html)
-- [Distributed Atomicity and Group Commit](L24-Distributed-Atomicity.html)
+- [Distributed Atomicity (Optional: Group Commit)](L24-Distributed-Atomicity.html)

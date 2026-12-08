@@ -74,7 +74,7 @@ website:
           - { href: L21-MapReduce.qmd,             text: "Processing Distributed Data with MapReduce" }
           - { href: L22-NoSQL1.qmd,                text: "NoSQL Overview & a First Look at MongoDB" }
           - { href: L23-NoSQL2.qmd,                text: "NoSQL II: MongoDB Queries and Replication" }
-          - { href: L24-Distributed-Atomicity.qmd, text: "Distributed Atomicity & Group Commit" }
+          - { href: L24-Distributed-Atomicity.qmd, text: "Distributed Atomicity (Optional: Group Commit)" }
     right:
       - icon: github
         href: https://github.com/mcrovella/ds310-instructor-materials

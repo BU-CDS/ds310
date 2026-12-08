@@ -1,5 +1,6 @@
 ---
-title: "Distributed Atomicity and Group Commit"
+title: "Distributed Atomicity"
+subtitle: "Optional: Group Commit"
 author: "Data Science 310"
 institute: "Boston University"
 # Based on notes by David G. Sullivan, Ph.D. 
@@ -55,20 +56,111 @@ format:
 ![](images/L24-Distributed-Atomicity/dist-txn.png){width="70%" fig-align="center"}
 :::
 
-## Distributed Atomicity
+## Atomicity Requires Agreement
 
-- In a distributed database:
-    - each site performs local logging and recovery of its subtxns
+- Atomicity is all-or-nothing: *every* site commits its subtxn, or *none* of them do.
+    - so the sites must **agree** on a single outcome for T: commit or abort
 
-::: {.fragment .sub}
-- that alone is *not* enough to ensure atomicity
+::: {.fragment}
+- What makes agreement hard in a distributed system:
+    - sites can crash, and later recover
+    - messages can be delayed or lost
+    - a site can't tell a crashed site from a slow one
 :::
 
 ::: {.fragment}
+- This is a close relative of the **distributed consensus** problem:
+    - get a set of nodes to agree on one value, even though nodes may fail and messages may be lost
+:::
+
+::: {.fragment}
+- Consensus is needed in many other settings:
+    - replicated databases: which node is the primary? in what order are writes applied? (Paxos, Raft)
+    - blockchains: which block is added to the chain next? (Bitcoin, Ethereum)
+    - coordination services: who holds a lock? who is the leader? (ZooKeeper, etcd)
+:::
+
+## The Two Generals Problem {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
+- Two armies must attack a city *at the same time*; an army that attacks alone is defeated.
+    - messengers must cross the valley, and may be captured
+
+::: {.fragment fragment-index=1}
+- A sends "attack at dawn". Should A attack?
+    - only if it knows that B got the message
+:::
+
+::: {.fragment fragment-index=2}
+- B sends an acknowledgement. Should B attack?
+    - only if it knows that A got the ack ...
+:::
+
+::: {.fragment fragment-index=3}
+- No number of messages is enough: the *last* one may always be lost.
+:::
+
+::: {.fragment fragment-index=4}
+- Lesson: with unreliable messages, we cannot guarantee both agreement *and* a prompt decision.
+    - [2PC never lets sites disagree – but a site may sometimes have to wait]{style="color:#3a5fcd;"}
+:::
+:::
+
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/tg-1.svg){fig-alt="Two armies camp on hills on either side of a valley that holds an enemy city."}
+
+![](images/L24-Distributed-Atomicity/2pc/tg-2.svg){.fragment fragment-index=1 fig-alt="General A sends a messenger to General B with the message attack at dawn."}
+
+![](images/L24-Distributed-Atomicity/2pc/tg-3.svg){.fragment fragment-index=2 fig-alt="General B sends a messenger back to acknowledge the message."}
+
+![](images/L24-Distributed-Atomicity/2pc/tg-4.svg){.fragment fragment-index=3 fig-alt="General A's acknowledgement of the acknowledgement is captured in the valley."}
+:::
+
+::: {.fragment .tg-key fragment-index=4}
+generals = sites &nbsp;·&nbsp; attack = commit &nbsp;·&nbsp; messengers = messages
+:::
+:::
+
+::::
+
+## Distributed Atomicity {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
+- In a distributed database:
+    - each site performs local logging and recovery of its subtxns
+
+::: {.fragment .sub fragment-index=1}
+- that alone is *not* enough to ensure atomicity
+:::
+
+::: {.fragment fragment-index=2}
 - The sites must coordinate to ensure that either:
     - *all* of the subtxns are committed, *or*
-    - *none* of them are
 :::
+
+::: {.fragment .sub fragment-index=3}
+- *none* of them are
+:::
+:::
+
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/da-1.svg){fig-alt="Three sites, each with its own log holding an update record for transaction T."}
+
+![](images/L24-Distributed-Atomicity/2pc/da-2.svg){.fragment fragment-index=1 fig-alt="Sites A and B have committed T but site C has aborted it."}
+
+![](images/L24-Distributed-Atomicity/2pc/da-3.svg){.fragment fragment-index=2 fig-alt="All three sites have committed T."}
+
+![](images/L24-Distributed-Atomicity/2pc/da-4.svg){.fragment fragment-index=3 fig-alt="All three sites have aborted T."}
+:::
+:::
+
+::::
 
 ## Distributed Atomicity (cont.)
 
@@ -89,101 +181,248 @@ format:
 - one of the sites crashes before committing
 :::
 
-## Two-Phase Commit (2PC)
+## Two-Phase Commit (2PC) {.twopc}
 
+:::: {.columns}
+
+::: {.column width="47%"}
 - A protocol for deciding whether to commit a distributed txn.
 
-::: {.fragment}
+::: {.fragment fragment-index=1}
 - Basic idea:
     - coordinator asks sites if they're ready to commit
 :::
 
-::: {.fragment .sub}
+::: {.fragment .sub fragment-index=2}
 - if a site is ready, it:
     1. *prepares* its subtxn – putting it in the *ready state*
 :::
 
-::: {.fragment .sub}
+::: {.fragment .sub fragment-index=3}
 ::: {.sub}
 2. tells the coordinator it's ready
 :::
 :::
 
-::: {.fragment .sub}
+::: {.fragment .sub fragment-index=4}
 - if all sites say they're ready, all subtxns are committed
 :::
 
-::: {.fragment .sub}
+::: {.fragment .sub fragment-index=5}
 - otherwise, all subtxns are aborted (i.e., rolled back)
 :::
-
-::: {.fragment}
-- Preparing a subtxn means ensuring it can be *either* committed or rolled back – even after a failure.
-    - need to at least [force all dirty log records for subtxn to disk]{.fragment style="color:#3a5fcd;"}
 :::
 
-::: {.fragment .sub}
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/ov-1.svg){fig-alt="Coordinator site A and sites B and C, each with an active subtransaction of T."}
+
+![](images/L24-Distributed-Atomicity/2pc/ov-2.svg){.fragment fragment-index=1 fig-alt="The coordinator asks sites B and C whether they are ready."}
+
+![](images/L24-Distributed-Atomicity/2pc/ov-3.svg){.fragment fragment-index=2 fig-alt="Sites B and C put their subtransactions in the ready state."}
+
+![](images/L24-Distributed-Atomicity/2pc/ov-4.svg){.fragment fragment-index=3 fig-alt="Sites B and C send ready messages to the coordinator."}
+
+![](images/L24-Distributed-Atomicity/2pc/ov-5.svg){.fragment fragment-index=4 fig-alt="The coordinator sends commit messages and all three sites commit T."}
+
+![](images/L24-Distributed-Atomicity/2pc/ov-6.svg){.fragment fragment-index=5 fig-alt="The coordinator sends abort messages and all three sites abort T."}
+:::
+:::
+
+::::
+
+## 2PC: Preparing a Subtransaction {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
+- Preparing a subtxn means ensuring it can be *either* committed or rolled back – even after a failure.
+    - need to at least [force all dirty log records for subtxn to disk]{.fragment fragment-index=1 style="color:#3a5fcd;"}
+
+::: {.fragment .sub fragment-index=2}
 - some logging schemes need additional steps
 :::
 
-::: {.fragment}
+::: {.fragment fragment-index=3}
 - After saying it's ready, a site *must wait* to be told what to do next.
 :::
+:::
 
-## 2PC Phase I: Prepare
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/pp-1.svg){fig-alt="Sites B and C have been asked if they are ready; their update log records are still in memory."}
 
+![](images/L24-Distributed-Atomicity/2pc/pp-2.svg){.fragment fragment-index=1 fig-alt="Sites B and C force their log records to disk and enter the ready state."}
+
+![](images/L24-Distributed-Atomicity/2pc/pp-3.svg){.fragment fragment-index=3 fig-alt="Sites B and C send ready messages and wait."}
+:::
+:::
+
+::::
+
+## 2PC Phase I: Prepare {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
 - When it's time to commit a distributed txn T, the coordinator:
-    - force-writes a *prepare record* for T to its own log
-    - sends a *prepare message* to each participating site
 
-::: {.fragment fragment-index=2}
-- If a site can commit its subtxn, it:
-    - takes the steps needed to put its txn in the ready state
+::: {.fragment .sub fragment-index=1}
+- force-writes a *prepare record* for T to its own log
 :::
 
-::: {.fragment .sub fragment-index=3}
-- force-writes a *ready record* for T to its log
-- sends a *ready message* for T to the coordinator and *[waits]{style="color:#c00;"}*
+::: {.fragment .sub fragment-index=2}
+- sends a *prepare message* to each participating site
 :::
 
-::: {.fragment fragment-index=4}
-- If a site needs to abort its subtxn, it:
-    - force-writes a *do-not-commit record* for T to its log
-    - sends a *do-not-commit message* for T to the coordinator
-:::
-
-::: {.fragment .sub fragment-index=5}
-- can it abort the subtxn now?<br/>[yes – in fact, it may do so before getting the prepare msg!]{.fragment fragment-index=6 style="color:#3a5fcd;"}
-:::
-
-::: {.fragment fragment-index=1}
+::: {.fragment fragment-index=3}
 - Note: we always log a message before sending it to others.
     - allows the decision to send the message to survive a crash
 :::
 
-## 2PC Phase II: Commit or Abort
+::: {.fragment fragment-index=4}
+- If a site can commit its subtxn, it:
+    - takes the steps needed to put its txn in the ready state
+:::
 
+::: {.fragment .sub fragment-index=5}
+- force-writes a *ready record* for T to its log
+:::
+
+::: {.fragment .sub fragment-index=6}
+- sends a *ready message* for T to the coordinator and *[waits]{style="color:#c00;"}*
+:::
+:::
+
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/p1-1.svg){fig-alt="Coordinator A with an empty log; sites B and C each have an update record for T."}
+
+![](images/L24-Distributed-Atomicity/2pc/p1-2.svg){.fragment fragment-index=1 fig-alt="The coordinator writes a prepare record to its log."}
+
+![](images/L24-Distributed-Atomicity/2pc/p1-3.svg){.fragment fragment-index=2 fig-alt="The coordinator sends prepare messages to sites B and C."}
+
+![](images/L24-Distributed-Atomicity/2pc/p1-4.svg){.fragment fragment-index=4 fig-alt="Sites B and C prepare their subtransactions."}
+
+![](images/L24-Distributed-Atomicity/2pc/p1-5.svg){.fragment fragment-index=5 fig-alt="Sites B and C write ready records to their logs."}
+
+![](images/L24-Distributed-Atomicity/2pc/p1-6.svg){.fragment fragment-index=6 fig-alt="Sites B and C send ready messages to the coordinator and wait."}
+:::
+:::
+
+::::
+
+## 2PC Phase I: Prepare (cont.) {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
+- If a site needs to abort its subtxn, it:
+
+::: {.fragment .sub fragment-index=1}
+- force-writes a *do-not-commit record* for T to its log
+:::
+
+::: {.fragment .sub fragment-index=2}
+- sends a *do-not-commit message* for T to the coordinator
+:::
+
+::: {.fragment .sub fragment-index=3}
+- can it abort the subtxn now?<br/>[yes – in fact, it may do so before getting the prepare msg!]{.fragment fragment-index=4 style="color:#3a5fcd;"}
+:::
+:::
+
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/p1b-1.svg){fig-alt="Site B is ready and waiting; site C has received the prepare message but cannot commit."}
+
+![](images/L24-Distributed-Atomicity/2pc/p1b-2.svg){.fragment fragment-index=1 fig-alt="Site C writes a do-not-commit record to its log."}
+
+![](images/L24-Distributed-Atomicity/2pc/p1b-3.svg){.fragment fragment-index=2 fig-alt="Site C sends a do-not-commit message to the coordinator."}
+
+![](images/L24-Distributed-Atomicity/2pc/p1b-4.svg){.fragment fragment-index=4 fig-alt="Site C aborts its subtransaction right away."}
+:::
+:::
+
+::::
+
+## 2PC Phase II: Commit {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
 - The coordinator reviews the messages from the sites.
-    - if it doesn't hear from a site within some time interval, it assumes a do-not-commit message
 
-::: {.fragment}
+::: {.fragment .sub fragment-index=1}
+- if it doesn't hear from a site within some time interval, it assumes a do-not-commit message
+:::
+
+::: {.fragment fragment-index=2}
 - If all sites sent ready messages for T, the coordinator:
     - force-writes a commit record for T to its log
         - T is now officially committed
-    - sends *commit messages* for T to the participating sites
 :::
 
-::: {.fragment}
-- Otherwise, the coordinator:
-    - force-writes an abort record for T to its log
-    - sends *abort messages* for T to the participating sites
+::: {.fragment .sub fragment-index=3}
+- sends *commit messages* for T to the participating sites
 :::
 
-::: {.fragment}
+::: {.fragment fragment-index=4}
 - Each site:
-    - force-writes the appropriate record (commit or abort) to its log
-    - commits or aborts its subtxn as instructed
+    - force-writes a commit record to its log
+    - commits its subtxn
 :::
+:::
+
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/p2c-1.svg){fig-alt="The coordinator has received ready messages from sites B and C."}
+
+![](images/L24-Distributed-Atomicity/2pc/p2c-2.svg){.fragment fragment-index=2 fig-alt="The coordinator writes a commit record; T is officially committed."}
+
+![](images/L24-Distributed-Atomicity/2pc/p2c-3.svg){.fragment fragment-index=3 fig-alt="The coordinator sends commit messages to sites B and C."}
+
+![](images/L24-Distributed-Atomicity/2pc/p2c-4.svg){.fragment fragment-index=4 fig-alt="Sites B and C write commit records and commit their subtransactions."}
+:::
+:::
+
+::::
+
+## 2PC Phase II: Abort {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
+- Otherwise (some site did not send a ready message), the coordinator:
+
+::: {.fragment .sub fragment-index=1}
+- force-writes an abort record for T to its log
+:::
+
+::: {.fragment .sub fragment-index=2}
+- sends *abort messages* for T to the participating sites
+:::
+
+::: {.fragment fragment-index=3}
+- Each site:
+    - force-writes an abort record to its log
+    - aborts its subtxn
+:::
+:::
+
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/p2a-1.svg){fig-alt="Site B has sent a ready message, but site C has sent a do-not-commit message."}
+
+![](images/L24-Distributed-Atomicity/2pc/p2a-2.svg){.fragment fragment-index=1 fig-alt="The coordinator writes an abort record."}
+
+![](images/L24-Distributed-Atomicity/2pc/p2a-3.svg){.fragment fragment-index=2 fig-alt="The coordinator sends abort messages to sites B and C."}
+
+![](images/L24-Distributed-Atomicity/2pc/p2a-4.svg){.fragment fragment-index=3 fig-alt="Sites B and C write abort records; site B rolls back its subtransaction."}
+:::
+:::
+
+::::
 
 ## 2PC State Transitions
 
@@ -205,123 +444,354 @@ format:
 - A subtxn can only enter the committed state from the ready state, and only after receiving a commit message.
 :::
 
-## Recovery When Using 2PC
+## Recovery When Using 2PC {.twopc}
 
+:::: {.columns}
+
+::: {.column width="47%"}
 - When a site recovers, it decides whether to undo or redo its subtxn for a txn T based on the last record for T in its log.
 
-::: {.fragment}
+::: {.fragment fragment-index=1}
 - Case 1: the last log record for T is a [commit]{.underline} record.
     - redo the subtxn's updates as needed
 :::
 
-::: {.fragment}
+::: {.fragment fragment-index=2}
 - Case 2: the last log record for T is an [abort]{.underline} record.
     - undo the subtxn's updates as needed
 :::
 
-::: {.fragment}
+::: {.fragment fragment-index=3}
 - Case 3: the last log record for T is a [do-not-commit]{.underline} record.
     - undo the subtxn's updates as needed
-    - why is this correct?<br/>[the site's do-not-commit vote means T has been or will be aborted]{.fragment style="color:#3a5fcd;"}
+    - why is this correct?<br/>[the site's do-not-commit vote means T has been or will be aborted]{.fragment fragment-index=4 style="color:#3a5fcd;"}
+:::
 :::
 
-## Recovery When Using 2PC (cont.)
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/rc-1.svg){fig-alt="Site C has crashed; the last record for T in its log is unknown."}
 
+![](images/L24-Distributed-Atomicity/2pc/rc-2.svg){.fragment fragment-index=1 fig-alt="Case 1: site C's last record for T is a commit record, so it redoes its subtransaction."}
+
+![](images/L24-Distributed-Atomicity/2pc/rc-3.svg){.fragment fragment-index=2 fig-alt="Case 2: site C's last record for T is an abort record, so it undoes its subtransaction."}
+
+![](images/L24-Distributed-Atomicity/2pc/rc-4.svg){.fragment fragment-index=3 fig-alt="Case 3: site C's last record for T is a do-not-commit record, so it undoes its subtransaction."}
+:::
+:::
+
+::::
+
+## Recovery When Using 2PC (cont.) {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
 - Case 4: the last log record for T is [from before 2PC began]{.underline} (e.g., an update record).
     - undo the subtxn's updates as needed
 
 ::: {.fragment .sub fragment-index=1}
 - this works in both of the possible situations:
     - 2PC has already completed without hearing from this site<br/>[T would have been aborted without this site's ready msg]{.fragment fragment-index=2 style="color:#3a5fcd;"}
-    - 2PC is still going on<br/>[the site must abort T now (since it didn't prepare it before the crash), and then vote do-not-commit if asked]{.fragment fragment-index=3 style="color:#3a5fcd;"}
 :::
 
-::: {.fragment fragment-index=4}
+::: {.fragment .sub fragment-index=3}
+::: {.sub}
+- 2PC is still going on<br/>[the site must abort T now (since it didn't prepare it before the crash), and then vote do-not-commit if asked]{.fragment fragment-index=4 style="color:#3a5fcd;"}
+:::
+:::
+:::
+
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/rc4-1.svg){fig-alt="Case 4: site C's last record for T is an update record, so it undoes its subtransaction."}
+
+![](images/L24-Distributed-Atomicity/2pc/rc4-2.svg){.fragment fragment-index=1 fig-alt="Two-phase commit already finished: the coordinator and site B aborted T."}
+
+![](images/L24-Distributed-Atomicity/2pc/rc4-3.svg){.fragment fragment-index=3 fig-alt="Two-phase commit still in progress: site C aborts and votes do-not-commit."}
+:::
+:::
+
+::::
+
+## Recovery When Using 2PC (cont.) {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
 - Case 5: the last log record for T is a [ready]{.underline} record.
-    - contact the coordinator (or another site) to determine T's fate
-    - why can the site still commit or abort T as needed?<br/>[it prepared for either option *before* it sent the ready message!]{.fragment fragment-index=5 style="color:#3a5fcd;"}
+
+::: {.fragment .sub fragment-index=1}
+- contact the coordinator (or another site) to determine T's fate
 :::
 
-::: {.fragment .sub fragment-index=6}
+::: {.fragment .sub fragment-index=2}
+- why can the site still commit or abort T as needed?<br/>[it prepared for either option *before* it sent the ready message!]{.fragment fragment-index=3 style="color:#3a5fcd;"}
+:::
+
+::: {.fragment .sub fragment-index=4}
 - if it can't reach another site, it must block until it can reach one!
 :::
+:::
 
-## What if the Coordinator Fails?
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/rc5-1.svg){fig-alt="Case 5: site C's last record for T is a ready record."}
 
+![](images/L24-Distributed-Atomicity/2pc/rc5-2.svg){.fragment fragment-index=1 fig-alt="Site C asks the coordinator what happened to T."}
+
+![](images/L24-Distributed-Atomicity/2pc/rc5-3.svg){.fragment fragment-index=2 fig-alt="The coordinator replies that T committed; site C writes a commit record and redoes T."}
+
+![](images/L24-Distributed-Atomicity/2pc/rc5-4.svg){.fragment fragment-index=4 fig-alt="Sites A and B are down, so site C must block."}
+:::
+:::
+
+::::
+
+## What if the Coordinator Fails? {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
 - The other sites can either:
     - wait for the coordinator to recover
     - elect a new coordinator
 - In the meantime, each site can determine the fate of any current distributed transactions.
 
-::: {.fragment}
+::: {.fragment fragment-index=1}
 - Case 1: a site has *not* received a prepare message for txn T
     - can abort its subtxn for T
-    - preferable to waiting for the coordinator to recover, because it allows the T's fate to be decided
+    - preferable to waiting for the coordinator to recover, because it allows T's fate to be decided
 :::
 
-::: {.fragment}
+::: {.fragment fragment-index=2}
 - Case 2: a site *has* received a prepare message for T, but has *not* yet sent ready message
-    - can also abort its subtxn for T now. why?<br/>[T couldn't have been committed without the site's ready msg.]{.fragment style="color:#3a5fcd;"}
+    - can also abort its subtxn for T now. why?<br/>[T couldn't have been committed without the site's ready msg.]{.fragment fragment-index=3 style="color:#3a5fcd;"}
+:::
 :::
 
-## What if the Coordinator Fails? (cont.)
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/cf-1.svg){fig-alt="Coordinator A has crashed; sites B and C each have an active subtransaction of T."}
 
+![](images/L24-Distributed-Atomicity/2pc/cf-2.svg){.fragment fragment-index=1 fig-alt="Case 1: sites B and C never received a prepare message, so they abort their subtransactions."}
+
+![](images/L24-Distributed-Atomicity/2pc/cf-3.svg){.fragment fragment-index=2 fig-alt="Case 2: sites B and C received prepare messages before the coordinator crashed but have not sent ready messages."}
+
+![](images/L24-Distributed-Atomicity/2pc/cf-4.svg){.fragment fragment-index=3 fig-alt="Sites B and C abort their subtransactions."}
+:::
+:::
+
+::::
+
+## What if the Coordinator Fails? (cont.) {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
 - Case 3: a site sent a ready message for T but didn't hear back
     - poll the other sites to determine T's fate
 
-::: {.r-stack}
-![](images/L24-Distributed-Atomicity/fate-1.png){.fragment width="85%"}
-
-![](images/L24-Distributed-Atomicity/fate-2.png){.fragment width="85%"}
-
-![](images/L24-Distributed-Atomicity/fate-3.png){.fragment width="85%"}
-
-![](images/L24-Distributed-Atomicity/fate-4.png){.fragment width="85%"}
-
-![](images/L24-Distributed-Atomicity/fate-5.png){.fragment width="85%"}
-
-![](images/L24-Distributed-Atomicity/fate-6.png){.fragment width="85%"}
-
-![](images/L24-Distributed-Atomicity/fate-7.png){.fragment width="85%"}
-
-![](images/L24-Distributed-Atomicity/fate-8.png){.fragment width="85%"}
+::: {.fragment fragment-index=1}
+- Evidence: at least one site has a commit record for T
 :::
 
-## 2PC Example
+::: {.fragment .sub fragment-index=2 style="color:#3a5fcd;"}
+- T was committed, so commit the subtxn
+:::
 
+::: {.fragment fragment-index=3}
+- Evidence: at least one site has an abort record for T
+:::
+
+::: {.fragment .sub fragment-index=4 style="color:#3a5fcd;"}
+- T was aborted, so abort the subtxn
+:::
+:::
+
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/cf3-1.svg){fig-alt="Coordinator A has crashed; site B is ready and asks site C what happened to T."}
+
+![](images/L24-Distributed-Atomicity/2pc/cf3-2.svg){.fragment fragment-index=1 fig-alt="Site C has a commit record for T and tells site B."}
+
+![](images/L24-Distributed-Atomicity/2pc/cf3-3.svg){.fragment fragment-index=2 fig-alt="Site B writes a commit record for T."}
+
+![](images/L24-Distributed-Atomicity/2pc/cf3-4.svg){.fragment fragment-index=3 fig-alt="Site C has an abort record for T and tells site B."}
+
+![](images/L24-Distributed-Atomicity/2pc/cf3-5.svg){.fragment fragment-index=4 fig-alt="Site B writes an abort record for T."}
+:::
+:::
+
+::::
+
+## What if the Coordinator Fails? (cont.) {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
+- Case 3: a site sent a ready message for T but didn't hear back
+    - poll the other sites to determine T's fate
+
+::: {.fragment fragment-index=1}
+- Evidence: no commit/abort records for T; at least one site does *not* have a ready record for T
+:::
+
+::: {.fragment .sub fragment-index=2 style="color:#3a5fcd;"}
+- T can be aborted, because it couldn't have been committed (see Case 2)
+:::
+
+::: {.fragment fragment-index=3}
+- Evidence: no commit/abort records for T; *all* surviving sites have ready records for T
+    - can't know T's fate unless coordinator recovers. why?<br/>[the failed coordinator – or another failed site – may have voted to abort T]{.fragment fragment-index=4 style="color:#3a5fcd;"}
+:::
+:::
+
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/cf3b-1.svg){fig-alt="Coordinator A has crashed; site B is ready and asks site C what happened to T."}
+
+![](images/L24-Distributed-Atomicity/2pc/cf3b-2.svg){.fragment fragment-index=1 fig-alt="Site C has no ready record for T and tells site B."}
+
+![](images/L24-Distributed-Atomicity/2pc/cf3b-3.svg){.fragment fragment-index=2 fig-alt="Sites B and C abort their subtransactions."}
+
+![](images/L24-Distributed-Atomicity/2pc/cf3b-4.svg){.fragment fragment-index=3 fig-alt="Site C also has only a ready record for T."}
+
+![](images/L24-Distributed-Atomicity/2pc/cf3b-5.svg){.fragment fragment-index=4 fig-alt="Sites B and C cannot decide and must wait for the coordinator to recover."}
+:::
+:::
+
+::::
+
+## 2PC Example {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
 - T requires subtxns at sites A, B, C. Site A is the coordinator.
+
+::: {.fragment fragment-index=1}
 - After the last operation in T, site A:
     - sends prepare messages to B and C
-    - puts its own subtxn in the ready state.
-
-::: {.fragment}
-- Sites B and C:
-    - put their subtxns in the ready state
-    - send ready messages to A
-- Site A:
-    - writes its commit record (T is now officially committed)
-    - sends commit messages to B and C
 :::
 
-::: {.fragment}
+::: {.fragment .sub fragment-index=2}
+- puts its own subtxn in the ready state.
+:::
+
+::: {.fragment fragment-index=3}
+- Sites B and C:
+    - put their subtxns in the ready state
+:::
+
+::: {.fragment .sub fragment-index=4}
+- send ready messages to A
+:::
+:::
+
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/ex-1.svg){fig-alt="Sites A, B and C each have an active subtransaction of T; A is the coordinator."}
+
+![](images/L24-Distributed-Atomicity/2pc/ex-2.svg){.fragment fragment-index=1 fig-alt="Site A writes a prepare record and sends prepare messages to B and C."}
+
+![](images/L24-Distributed-Atomicity/2pc/ex-3.svg){.fragment fragment-index=2 fig-alt="Site A puts its own subtransaction in the ready state."}
+
+![](images/L24-Distributed-Atomicity/2pc/ex-4.svg){.fragment fragment-index=3 fig-alt="Sites B and C write ready records and enter the ready state."}
+
+![](images/L24-Distributed-Atomicity/2pc/ex-5.svg){.fragment fragment-index=4 fig-alt="Sites B and C send ready messages to site A."}
+:::
+:::
+
+::::
+
+## 2PC Example (cont.) {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
+- All three subtxns are now in the ready state.
+
+::: {.fragment fragment-index=1}
+- Site A:
+    - writes its commit record (T is now officially committed)
+:::
+
+::: {.fragment .sub fragment-index=2}
+- sends commit messages to B and C
+:::
+
+::: {.fragment fragment-index=3}
 - B writes its commit record.
+:::
+
+::: {.fragment fragment-index=4}
 - C crashes before writing its commit record. What happens?
 :::
 
-::: {.fragment style="margin-left:2.4em; color:#3a5fcd;"}
-during recovery, C encounters T's ready record, so it contacts A and finds out T was committed. C writes a commit record for T, and redoes T as needed.
+::: {.fragment .sub fragment-index=5 style="color:#3a5fcd;"}
+- during recovery, C encounters T's ready record, so it contacts A and finds out T was committed.
 :::
 
-## 2PC Phase II: Commit or Abort (cont.)
+::: {.fragment .sub fragment-index=6 style="color:#3a5fcd;"}
+- C writes a commit record for T, and redoes T as needed.
+:::
+:::
 
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/exb-1.svg){fig-alt="All three subtransactions are ready and A has both ready messages."}
+
+![](images/L24-Distributed-Atomicity/2pc/exb-2.svg){.fragment fragment-index=1 fig-alt="Site A writes its commit record; T is officially committed."}
+
+![](images/L24-Distributed-Atomicity/2pc/exb-3.svg){.fragment fragment-index=2 fig-alt="Site A sends commit messages to sites B and C."}
+
+![](images/L24-Distributed-Atomicity/2pc/exb-4.svg){.fragment fragment-index=3 fig-alt="Site B writes its commit record."}
+
+![](images/L24-Distributed-Atomicity/2pc/exb-5.svg){.fragment fragment-index=4 fig-alt="Site C crashes with a ready record as its last record for T."}
+
+![](images/L24-Distributed-Atomicity/2pc/exb-6.svg){.fragment fragment-index=5 fig-alt="During recovery, site C finds the ready record and asks site A about T."}
+
+![](images/L24-Distributed-Atomicity/2pc/exb-7.svg){.fragment fragment-index=6 fig-alt="Site A answers commit; site C writes a commit record and redoes T."}
+:::
+:::
+
+::::
+
+## 2PC Phase II: Commit or Abort (cont.) {.twopc}
+
+:::: {.columns}
+
+::: {.column width="47%"}
 - Many implementations of 2PC include the following additions:
-    - a site acknowledges its receipt of the commit/abort message by sending the coordinator an *ack message*
-    - once the coordinator receives acks from all sites, it writes an end log record for the transaction
 
-::: {.fragment}
+::: {.fragment .sub fragment-index=1}
+- a site acknowledges its receipt of the commit/abort message by sending the coordinator an *ack message*
+:::
+
+::: {.fragment .sub fragment-index=2}
+- once the coordinator receives acks from all sites, it writes an end log record for the transaction
+:::
+
+::: {.fragment fragment-index=3}
 - The acks allow the coordinator to know when it can remove info. about a txn from its in-memory transaction table.
 - These additions also allow the coordinator to know whether it should resend the commit/abort messages after recovering from a crash.
 :::
+:::
+
+::: {.column width="53%"}
+::: {.r-stack}
+![](images/L24-Distributed-Atomicity/2pc/ack-1.svg){fig-alt="All three sites have committed T."}
+
+![](images/L24-Distributed-Atomicity/2pc/ack-2.svg){.fragment fragment-index=1 fig-alt="Sites B and C send ack messages to the coordinator."}
+
+![](images/L24-Distributed-Atomicity/2pc/ack-3.svg){.fragment fragment-index=2 fig-alt="The coordinator writes an end record for T."}
+:::
+:::
+
+::::
+
+# Optional Material
 
 ## Review: Concurrency Control
 
