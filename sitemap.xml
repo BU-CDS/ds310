@@ -2,102 +2,102 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ds310.cds.bu.edu/L24-Distributed-Atomicity.html</loc>
-    <lastmod>2026-12-03T15:36:42.586Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.122Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L22-NoSQL1.html</loc>
-    <lastmod>2026-12-03T15:36:42.586Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.121Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L20-Distributed2.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.121Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L18-OLAP2.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.121Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L16-Logging2.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.121Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L14-Timestamp.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.121Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L12-Locking.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.121Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L10-Txns1.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.120Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L08-Dynamic-Hashing.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.120Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L06-Storage.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.120Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L04-Patterns-Aggregates.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.120Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L02-Relational.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.120Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/index.html</loc>
-    <lastmod>2026-12-03T15:36:42.912Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.436Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L01-Intro-ER.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.120Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L03-RA-SQL.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.120Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L05-Normalization-Practice.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.120Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L07-Indexing.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.120Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L09-QueryProcessing-Optimization.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.120Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L11-Txns2.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.121Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L13-Locking2.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.121Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L15-Logging1.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.121Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L17-OLAP.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.121Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L19-Distributed.html</loc>
-    <lastmod>2026-12-03T15:36:42.585Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.121Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L21-MapReduce.html</loc>
-    <lastmod>2026-12-03T15:36:42.586Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.121Z</lastmod>
   </url>
   <url>
     <loc>https://ds310.cds.bu.edu/L23-NoSQL2.html</loc>
-    <lastmod>2026-12-03T15:36:42.586Z</lastmod>
+    <lastmod>2026-12-08T15:38:30.122Z</lastmod>
   </url>
 </urlset>

@@ -2,147 +2,203 @@
   {
     "objectID": "L24-Distributed-Atomicity.html#review-acid-properties",
     "href": "L24-Distributed-Atomicity.html#review-acid-properties",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Review: ACID Properties",
     "text": "Review: ACID Properties\n\nA transaction has the following “ACID” properties:\n\nAtomicity: either all of its changes take effect or none do\nConsistency preservation: its operations take the database from one consistent state to another\nIsolation: it is not affected by and does not affect other concurrent transactions\nDurability: once it completes, its changes survive failures\n\n\n\n\nWe’ll now look at how the DBMS guarantees atomicity and durability.\n\nensured by the subsystem responsible for recovery"
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#atomicity",
     "href": "L24-Distributed-Atomicity.html#atomicity",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Atomicity",
     "text": "Atomicity\n\nIn a centralized database, logging and recovery are enough to ensure atomicity.\n\n\n\nif a txn’s commit record makes it to the log, all of its changes will eventually take effect\n\n\n\n\nif a txn’s commit record isn’t in the log when a crash occurs, none of its changes will remain after recovery\n\n\n\n\nWhat about atomicity in a distributed database?"
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#recall-distributed-transactions",
     "href": "L24-Distributed-Atomicity.html#recall-distributed-transactions",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Recall: Distributed Transactions",
     "text": "Recall: Distributed Transactions\n\nA distributed transaction involves data stored at multiple sites.\nOne of the sites serves as the coordinator of the transaction.\n\n\n\nThe coordinator divides a distributed transaction into subtransactions, each of which executes on one of the sites."
   },
   {
+    "objectID": "L24-Distributed-Atomicity.html#atomicity-requires-agreement",
+    "href": "L24-Distributed-Atomicity.html#atomicity-requires-agreement",
+    "title": "Distributed Atomicity",
+    "section": "Atomicity Requires Agreement",
+    "text": "Atomicity Requires Agreement\n\nAtomicity is all-or-nothing: every site commits its subtxn, or none of them do.\n\nso the sites must agree on a single outcome for T: commit or abort\n\n\n\n\nWhat makes agreement hard in a distributed system:\n\nsites can crash, and later recover\nmessages can be delayed or lost\na site can’t tell a crashed site from a slow one\n\n\n\n\n\nThis is a close relative of the distributed consensus problem:\n\nget a set of nodes to agree on one value, even though nodes may fail and messages may be lost\n\n\n\n\n\nConsensus is needed in many other settings:\n\nreplicated databases: which node is the primary? in what order are writes applied? (Paxos, Raft)\nblockchains: which block is added to the chain next? (Bitcoin, Ethereum)\ncoordination services: who holds a lock? who is the leader? (ZooKeeper, etcd)"
+  },
+  {
+    "objectID": "L24-Distributed-Atomicity.html#the-two-generals-problem",
+    "href": "L24-Distributed-Atomicity.html#the-two-generals-problem",
+    "title": "Distributed Atomicity",
+    "section": "The Two Generals Problem",
+    "text": "The Two Generals Problem\n\n\n\nTwo armies must attack a city at the same time; an army that attacks alone is defeated.\n\nmessengers must cross the valley, and may be captured\n\n\n\n\nA sends “attack at dawn”. Should A attack?\n\nonly if it knows that B got the message\n\n\n\n\n\nB sends an acknowledgement. Should B attack?\n\nonly if it knows that A got the ack …\n\n\n\n\n\nNo number of messages is enough: the last one may always be lost.\n\n\n\n\nLesson: with unreliable messages, we cannot guarantee both agreement and a prompt decision.\n\n2PC never lets sites disagree – but a site may sometimes have to wait\n\n\n\n\n\n\n\n\n\n\n\ngenerals = sites  ·  attack = commit  ·  messengers = messages"
+  },
+  {
     "objectID": "L24-Distributed-Atomicity.html#distributed-atomicity",
     "href": "L24-Distributed-Atomicity.html#distributed-atomicity",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Distributed Atomicity",
-    "text": "Distributed Atomicity\n\nIn a distributed database:\n\neach site performs local logging and recovery of its subtxns\n\n\n\n\nthat alone is not enough to ensure atomicity\n\n\n\n\nThe sites must coordinate to ensure that either:\n\nall of the subtxns are committed, or\nnone of them are"
+    "text": "Distributed Atomicity\n\n\n\nIn a distributed database:\n\neach site performs local logging and recovery of its subtxns\n\n\n\n\nthat alone is not enough to ensure atomicity\n\n\n\n\nThe sites must coordinate to ensure that either:\n\nall of the subtxns are committed, or\n\n\n\n\n\nnone of them are"
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#distributed-atomicity-cont.",
     "href": "L24-Distributed-Atomicity.html#distributed-atomicity-cont.",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Distributed Atomicity (cont.)",
     "text": "Distributed Atomicity (cont.)\n\nExample of what could go wrong:\n\na subtxn at one of the sites deadlocks and is aborted\n\n\n\n\nbefore the coordinator of the txn finds out about this, it tells the other sites to commit, and they do so\n\n\n\n\nAnother example:\n\nthe coordinator notifies the other sites that it’s time to commit\nmost of the sites commit their subtxns\n\n\n\n\n\none of the sites crashes before committing"
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#two-phase-commit-2pc",
     "href": "L24-Distributed-Atomicity.html#two-phase-commit-2pc",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Two-Phase Commit (2PC)",
-    "text": "Two-Phase Commit (2PC)\n\nA protocol for deciding whether to commit a distributed txn.\n\n\n\nBasic idea:\n\ncoordinator asks sites if they’re ready to commit\n\n\n\n\n\nif a site is ready, it:\n\nprepares its subtxn – putting it in the ready state\n\n\n\n\n\n\ntells the coordinator it’s ready\n\n\n\n\n\nif all sites say they’re ready, all subtxns are committed\n\n\n\n\notherwise, all subtxns are aborted (i.e., rolled back)\n\n\n\n\nPreparing a subtxn means ensuring it can be either committed or rolled back – even after a failure.\n\nneed to at least force all dirty log records for subtxn to disk\n\n\n\n\n\nsome logging schemes need additional steps\n\n\n\n\nAfter saying it’s ready, a site must wait to be told what to do next."
+    "text": "Two-Phase Commit (2PC)\n\n\n\nA protocol for deciding whether to commit a distributed txn.\n\n\n\nBasic idea:\n\ncoordinator asks sites if they’re ready to commit\n\n\n\n\n\nif a site is ready, it:\n\nprepares its subtxn – putting it in the ready state\n\n\n\n\n\n\ntells the coordinator it’s ready\n\n\n\n\n\nif all sites say they’re ready, all subtxns are committed\n\n\n\n\notherwise, all subtxns are aborted (i.e., rolled back)"
+  },
+  {
+    "objectID": "L24-Distributed-Atomicity.html#pc-preparing-a-subtransaction",
+    "href": "L24-Distributed-Atomicity.html#pc-preparing-a-subtransaction",
+    "title": "Distributed Atomicity",
+    "section": "2PC: Preparing a Subtransaction",
+    "text": "2PC: Preparing a Subtransaction\n\n\n\nPreparing a subtxn means ensuring it can be either committed or rolled back – even after a failure.\n\nneed to at least force all dirty log records for subtxn to disk\n\n\n\n\nsome logging schemes need additional steps\n\n\n\n\nAfter saying it’s ready, a site must wait to be told what to do next."
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#pc-phase-i-prepare",
     "href": "L24-Distributed-Atomicity.html#pc-phase-i-prepare",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "2PC Phase I: Prepare",
-    "text": "2PC Phase I: Prepare\n\nWhen it’s time to commit a distributed txn T, the coordinator:\n\nforce-writes a prepare record for T to its own log\nsends a prepare message to each participating site\n\n\n\n\nIf a site can commit its subtxn, it:\n\ntakes the steps needed to put its txn in the ready state\n\n\n\n\n\nforce-writes a ready record for T to its log\nsends a ready message for T to the coordinator and waits\n\n\n\n\nIf a site needs to abort its subtxn, it:\n\nforce-writes a do-not-commit record for T to its log\nsends a do-not-commit message for T to the coordinator\n\n\n\n\n\ncan it abort the subtxn now?yes – in fact, it may do so before getting the prepare msg!\n\n\n\n\nNote: we always log a message before sending it to others.\n\nallows the decision to send the message to survive a crash"
+    "text": "2PC Phase I: Prepare\n\n\n\nWhen it’s time to commit a distributed txn T, the coordinator:\n\n\n\nforce-writes a prepare record for T to its own log\n\n\n\n\nsends a prepare message to each participating site\n\n\n\n\nNote: we always log a message before sending it to others.\n\nallows the decision to send the message to survive a crash\n\n\n\n\n\nIf a site can commit its subtxn, it:\n\ntakes the steps needed to put its txn in the ready state\n\n\n\n\n\nforce-writes a ready record for T to its log\n\n\n\n\nsends a ready message for T to the coordinator and waits"
   },
   {
-    "objectID": "L24-Distributed-Atomicity.html#pc-phase-ii-commit-or-abort",
-    "href": "L24-Distributed-Atomicity.html#pc-phase-ii-commit-or-abort",
-    "title": "Distributed Atomicity and Group Commit",
-    "section": "2PC Phase II: Commit or Abort",
-    "text": "2PC Phase II: Commit or Abort\n\nThe coordinator reviews the messages from the sites.\n\nif it doesn’t hear from a site within some time interval, it assumes a do-not-commit message\n\n\n\n\nIf all sites sent ready messages for T, the coordinator:\n\nforce-writes a commit record for T to its log\n\nT is now officially committed\n\nsends commit messages for T to the participating sites\n\n\n\n\n\nOtherwise, the coordinator:\n\nforce-writes an abort record for T to its log\nsends abort messages for T to the participating sites\n\n\n\n\n\nEach site:\n\nforce-writes the appropriate record (commit or abort) to its log\ncommits or aborts its subtxn as instructed"
+    "objectID": "L24-Distributed-Atomicity.html#pc-phase-i-prepare-cont.",
+    "href": "L24-Distributed-Atomicity.html#pc-phase-i-prepare-cont.",
+    "title": "Distributed Atomicity",
+    "section": "2PC Phase I: Prepare (cont.)",
+    "text": "2PC Phase I: Prepare (cont.)\n\n\n\nIf a site needs to abort its subtxn, it:\n\n\n\nforce-writes a do-not-commit record for T to its log\n\n\n\n\nsends a do-not-commit message for T to the coordinator\n\n\n\n\ncan it abort the subtxn now?yes – in fact, it may do so before getting the prepare msg!"
+  },
+  {
+    "objectID": "L24-Distributed-Atomicity.html#pc-phase-ii-commit",
+    "href": "L24-Distributed-Atomicity.html#pc-phase-ii-commit",
+    "title": "Distributed Atomicity",
+    "section": "2PC Phase II: Commit",
+    "text": "2PC Phase II: Commit\n\n\n\nThe coordinator reviews the messages from the sites.\n\n\n\nif it doesn’t hear from a site within some time interval, it assumes a do-not-commit message\n\n\n\n\nIf all sites sent ready messages for T, the coordinator:\n\nforce-writes a commit record for T to its log\n\nT is now officially committed\n\n\n\n\n\n\nsends commit messages for T to the participating sites\n\n\n\n\nEach site:\n\nforce-writes a commit record to its log\ncommits its subtxn"
+  },
+  {
+    "objectID": "L24-Distributed-Atomicity.html#pc-phase-ii-abort",
+    "href": "L24-Distributed-Atomicity.html#pc-phase-ii-abort",
+    "title": "Distributed Atomicity",
+    "section": "2PC Phase II: Abort",
+    "text": "2PC Phase II: Abort\n\n\n\nOtherwise (some site did not send a ready message), the coordinator:\n\n\n\nforce-writes an abort record for T to its log\n\n\n\n\nsends abort messages for T to the participating sites\n\n\n\n\nEach site:\n\nforce-writes an abort record to its log\naborts its subtxn"
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#pc-state-transitions",
     "href": "L24-Distributed-Atomicity.html#pc-state-transitions",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "2PC State Transitions",
     "text": "2PC State Transitions\n\n\n\n\n\n\nA subtxn can enter the aborted state from the initial state at any time.\n\n\n\nAfter entering the ready state, it can only enter the aborted state after receiving an abort message.\n\n\n\n\nA subtxn can only enter the committed state from the ready state, and only after receiving a commit message."
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#recovery-when-using-2pc",
     "href": "L24-Distributed-Atomicity.html#recovery-when-using-2pc",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Recovery When Using 2PC",
-    "text": "Recovery When Using 2PC\n\nWhen a site recovers, it decides whether to undo or redo its subtxn for a txn T based on the last record for T in its log.\n\n\n\nCase 1: the last log record for T is a commit record.\n\nredo the subtxn’s updates as needed\n\n\n\n\n\nCase 2: the last log record for T is an abort record.\n\nundo the subtxn’s updates as needed\n\n\n\n\n\nCase 3: the last log record for T is a do-not-commit record.\n\nundo the subtxn’s updates as needed\nwhy is this correct?the site’s do-not-commit vote means T has been or will be aborted"
+    "text": "Recovery When Using 2PC\n\n\n\nWhen a site recovers, it decides whether to undo or redo its subtxn for a txn T based on the last record for T in its log.\n\n\n\nCase 1: the last log record for T is a commit record.\n\nredo the subtxn’s updates as needed\n\n\n\n\n\nCase 2: the last log record for T is an abort record.\n\nundo the subtxn’s updates as needed\n\n\n\n\n\nCase 3: the last log record for T is a do-not-commit record.\n\nundo the subtxn’s updates as needed\nwhy is this correct?the site’s do-not-commit vote means T has been or will be aborted"
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#recovery-when-using-2pc-cont.",
     "href": "L24-Distributed-Atomicity.html#recovery-when-using-2pc-cont.",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Recovery When Using 2PC (cont.)",
-    "text": "Recovery When Using 2PC (cont.)\n\nCase 4: the last log record for T is from before 2PC began (e.g., an update record).\n\nundo the subtxn’s updates as needed\n\n\n\n\nthis works in both of the possible situations:\n\n2PC has already completed without hearing from this siteT would have been aborted without this site’s ready msg\n2PC is still going onthe site must abort T now (since it didn’t prepare it before the crash), and then vote do-not-commit if asked\n\n\n\n\n\nCase 5: the last log record for T is a ready record.\n\ncontact the coordinator (or another site) to determine T’s fate\nwhy can the site still commit or abort T as needed?it prepared for either option before it sent the ready message!\n\n\n\n\n\nif it can’t reach another site, it must block until it can reach one!"
+    "text": "Recovery When Using 2PC (cont.)\n\n\n\nCase 4: the last log record for T is from before 2PC began (e.g., an update record).\n\nundo the subtxn’s updates as needed\n\n\n\n\nthis works in both of the possible situations:\n\n2PC has already completed without hearing from this siteT would have been aborted without this site’s ready msg\n\n\n\n\n\n\n2PC is still going onthe site must abort T now (since it didn’t prepare it before the crash), and then vote do-not-commit if asked"
+  },
+  {
+    "objectID": "L24-Distributed-Atomicity.html#recovery-when-using-2pc-cont.-1",
+    "href": "L24-Distributed-Atomicity.html#recovery-when-using-2pc-cont.-1",
+    "title": "Distributed Atomicity",
+    "section": "Recovery When Using 2PC (cont.)",
+    "text": "Recovery When Using 2PC (cont.)\n\n\n\nCase 5: the last log record for T is a ready record.\n\n\n\ncontact the coordinator (or another site) to determine T’s fate\n\n\n\n\nwhy can the site still commit or abort T as needed?it prepared for either option before it sent the ready message!\n\n\n\n\nif it can’t reach another site, it must block until it can reach one!"
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#what-if-the-coordinator-fails",
     "href": "L24-Distributed-Atomicity.html#what-if-the-coordinator-fails",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "What if the Coordinator Fails?",
-    "text": "What if the Coordinator Fails?\n\nThe other sites can either:\n\nwait for the coordinator to recover\nelect a new coordinator\n\nIn the meantime, each site can determine the fate of any current distributed transactions.\n\n\n\nCase 1: a site has not received a prepare message for txn T\n\ncan abort its subtxn for T\npreferable to waiting for the coordinator to recover, because it allows the T’s fate to be decided\n\n\n\n\n\nCase 2: a site has received a prepare message for T, but has not yet sent ready message\n\ncan also abort its subtxn for T now. why?T couldn’t have been committed without the site’s ready msg."
+    "text": "What if the Coordinator Fails?\n\n\n\nThe other sites can either:\n\nwait for the coordinator to recover\nelect a new coordinator\n\nIn the meantime, each site can determine the fate of any current distributed transactions.\n\n\n\nCase 1: a site has not received a prepare message for txn T\n\ncan abort its subtxn for T\npreferable to waiting for the coordinator to recover, because it allows T’s fate to be decided\n\n\n\n\n\nCase 2: a site has received a prepare message for T, but has not yet sent ready message\n\ncan also abort its subtxn for T now. why?T couldn’t have been committed without the site’s ready msg."
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#what-if-the-coordinator-fails-cont.",
     "href": "L24-Distributed-Atomicity.html#what-if-the-coordinator-fails-cont.",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "What if the Coordinator Fails? (cont.)",
-    "text": "What if the Coordinator Fails? (cont.)\n\nCase 3: a site sent a ready message for T but didn’t hear back\n\npoll the other sites to determine T’s fate"
+    "text": "What if the Coordinator Fails? (cont.)\n\n\n\nCase 3: a site sent a ready message for T but didn’t hear back\n\npoll the other sites to determine T’s fate\n\n\n\n\nEvidence: at least one site has a commit record for T\n\n\n\n\nT was committed, so commit the subtxn\n\n\n\n\nEvidence: at least one site has an abort record for T\n\n\n\n\nT was aborted, so abort the subtxn"
+  },
+  {
+    "objectID": "L24-Distributed-Atomicity.html#what-if-the-coordinator-fails-cont.-1",
+    "href": "L24-Distributed-Atomicity.html#what-if-the-coordinator-fails-cont.-1",
+    "title": "Distributed Atomicity",
+    "section": "What if the Coordinator Fails? (cont.)",
+    "text": "What if the Coordinator Fails? (cont.)\n\n\n\nCase 3: a site sent a ready message for T but didn’t hear back\n\npoll the other sites to determine T’s fate\n\n\n\n\nEvidence: no commit/abort records for T; at least one site does not have a ready record for T\n\n\n\n\nT can be aborted, because it couldn’t have been committed (see Case 2)\n\n\n\n\nEvidence: no commit/abort records for T; all surviving sites have ready records for T\n\ncan’t know T’s fate unless coordinator recovers. why?the failed coordinator – or another failed site – may have voted to abort T"
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#pc-example",
     "href": "L24-Distributed-Atomicity.html#pc-example",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "2PC Example",
-    "text": "2PC Example\n\nT requires subtxns at sites A, B, C. Site A is the coordinator.\nAfter the last operation in T, site A:\n\nsends prepare messages to B and C\nputs its own subtxn in the ready state.\n\n\n\n\nSites B and C:\n\nput their subtxns in the ready state\nsend ready messages to A\n\nSite A:\n\nwrites its commit record (T is now officially committed)\nsends commit messages to B and C\n\n\n\n\n\nB writes its commit record.\nC crashes before writing its commit record. What happens?\n\n\n\nduring recovery, C encounters T’s ready record, so it contacts A and finds out T was committed. C writes a commit record for T, and redoes T as needed."
+    "text": "2PC Example\n\n\n\nT requires subtxns at sites A, B, C. Site A is the coordinator.\n\n\n\nAfter the last operation in T, site A:\n\nsends prepare messages to B and C\n\n\n\n\n\nputs its own subtxn in the ready state.\n\n\n\n\nSites B and C:\n\nput their subtxns in the ready state\n\n\n\n\n\nsend ready messages to A"
+  },
+  {
+    "objectID": "L24-Distributed-Atomicity.html#pc-example-cont.",
+    "href": "L24-Distributed-Atomicity.html#pc-example-cont.",
+    "title": "Distributed Atomicity",
+    "section": "2PC Example (cont.)",
+    "text": "2PC Example (cont.)\n\n\n\nAll three subtxns are now in the ready state.\n\n\n\nSite A:\n\nwrites its commit record (T is now officially committed)\n\n\n\n\n\nsends commit messages to B and C\n\n\n\n\nB writes its commit record.\n\n\n\n\nC crashes before writing its commit record. What happens?\n\n\n\n\nduring recovery, C encounters T’s ready record, so it contacts A and finds out T was committed.\n\n\n\n\nC writes a commit record for T, and redoes T as needed."
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#pc-phase-ii-commit-or-abort-cont.",
     "href": "L24-Distributed-Atomicity.html#pc-phase-ii-commit-or-abort-cont.",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "2PC Phase II: Commit or Abort (cont.)",
-    "text": "2PC Phase II: Commit or Abort (cont.)\n\nMany implementations of 2PC include the following additions:\n\na site acknowledges its receipt of the commit/abort message by sending the coordinator an ack message\nonce the coordinator receives acks from all sites, it writes an end log record for the transaction\n\n\n\n\nThe acks allow the coordinator to know when it can remove info. about a txn from its in-memory transaction table.\nThese additions also allow the coordinator to know whether it should resend the commit/abort messages after recovering from a crash."
+    "text": "2PC Phase II: Commit or Abort (cont.)\n\n\n\nMany implementations of 2PC include the following additions:\n\n\n\na site acknowledges its receipt of the commit/abort message by sending the coordinator an ack message\n\n\n\n\nonce the coordinator receives acks from all sites, it writes an end log record for the transaction\n\n\n\n\nThe acks allow the coordinator to know when it can remove info. about a txn from its in-memory transaction table.\nThese additions also allow the coordinator to know whether it should resend the commit/abort messages after recovering from a crash."
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#review-concurrency-control",
     "href": "L24-Distributed-Atomicity.html#review-concurrency-control",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Review: Concurrency Control",
     "text": "Review: Concurrency Control\n\nGoals: a schedule of actions by concurrent txns should be:\n\nserializable\nrecoverable\n\nensure one txn doesn’t commit before another txn whose write it has read\npreventing dirty reads would also guarantee this\n\ncascadeless:\n\nprevent dirty reads\n\n\n\n\n\nHow do the mechanisms that we studied prevent dirty reads?\n\nlocking: use strict locking, holding write locks until commit\ntimestamps: set commit bits to false until a writer commits"
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#logging-and-concurrency-control",
     "href": "L24-Distributed-Atomicity.html#logging-and-concurrency-control",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Logging and Concurrency Control",
     "text": "Logging and Concurrency Control\n\nTo implement either of the concurrency-control mechanisms, we need to answer this question:\n\nWhen is a txn really committed?\n\nStrictly speaking, a transaction T is not committed until its commit log record makes it to disk.\n\nwhy?if there’s a crash before that point, T’s changes will be undone\n\n\n\n\nHowever, for performance reasons, it can be undesirable to force log records to disk (“flush the log”) every time a commit command is received."
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#group-commit",
     "href": "L24-Distributed-Atomicity.html#group-commit",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Group Commit",
     "text": "Group Commit\n\nIn group commit, the system doesn’t immediately flush the log every time that a commit command is received.\nInstead, the system:\n\nwrites the commit record to the in-memory log buffer\nreleases the locks held by the txn or sets the appropriate commit bits to true\nwaits to flush the log until some later point in time\n\n\n\n\n\nthe transaction’s thread/process is put to sleep until the log is flushed\nin the meantime, other transactions may also commit\n\n\n\n\n\nMultiple txns may end up having their commit records written to disk at the same time.\n\nhence the name “group commit”"
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#impact-of-group-commit",
     "href": "L24-Distributed-Atomicity.html#impact-of-group-commit",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Impact of Group Commit",
     "text": "Impact of Group Commit\n\nIn group commit, it’s still the case that a commit operation is not fully complete until the commit record makes it to disk.\nHowever, we do release locks/reset commit bits before the commit record makes it to disk.\n\n\n\nAs a result, there can be dirty reads while a yet-to-be committed txn is waiting for the log to be flushed.\n\n\n\n\nCan group commit violate atomicity or durability?\n\nno, because a txn’s log records are still on disk before its commit operation completes"
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#impact-of-group-commit-cont.",
     "href": "L24-Distributed-Atomicity.html#impact-of-group-commit-cont.",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Impact of Group Commit (cont.)",
     "text": "Impact of Group Commit (cont.)\n\nCan group commit violate recoverability?\n\nno, provided that the log records are forced to disk in the order in which they were written\n\n\n\n\n\n\n\nexample: let’s say that we have the in-memory log buffer shown at right\n\n\n\n\n\n\n\n\nassume T2 reads D1 after T1 writes it\nthe database will be in an unrecoverable state if the system crashes with only T2’s commit record on disk\n\nwhy? T1 must be rolled back, but T2 can’t be\n\n\n\n\n\n\n\n\nbut if the log records are forced to disk in order, this can never happen!\n\nif T2’s commit record is on disk, T1’s must be, too"
   },
   {
     "objectID": "L24-Distributed-Atomicity.html#impact-of-group-commit-cont.-1",
     "href": "L24-Distributed-Atomicity.html#impact-of-group-commit-cont.-1",
-    "title": "Distributed Atomicity and Group Commit",
+    "title": "Distributed Atomicity",
     "section": "Impact of Group Commit (cont.)",
     "text": "Impact of Group Commit (cont.)\n\nCan group commit lead to a cascading rollback?\n\nno.\nif a dirty read occurs, the writer of the dirty data has already chosen to commit and will not subsequently choose to abort\nif a crash occurs, the reader of the dirty data would already have been rolled back as part of recovery – whether or not it performed the dirty read"
   },
@@ -2419,7 +2475,7 @@
     "href": "index.html#distributed-nosql",
     "title": "DS310 — Data Mechanics",
     "section": "Distributed & NoSQL",
-    "text": "Distributed & NoSQL\n\nDistributed Databases and Replication, Part I\nDistributed Databases and Replication, Part II\nProcessing Distributed Data Using MapReduce\nNoSQL: Overview and a First Look at MongoDB\nNoSQL II: MongoDB Queries and Replication\nDistributed Atomicity and Group Commit"
+    "text": "Distributed & NoSQL\n\nDistributed Databases and Replication, Part I\nDistributed Databases and Replication, Part II\nProcessing Distributed Data Using MapReduce\nNoSQL: Overview and a First Look at MongoDB\nNoSQL II: MongoDB Queries and Replication\nDistributed Atomicity (Optional: Group Commit)"
   },
   {
     "objectID": "L01-Intro-ER.html#data-mechanics-and-data-science",

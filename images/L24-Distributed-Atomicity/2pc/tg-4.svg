@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 640" role="img" aria-label="General A&#x27;s acknowledgement of the acknowledgement is captured in the valley.">
+<defs><style>text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }</style></defs>
+<rect width="880" height="640" fill="#ffffff"/>
+<path d="M0 640 V560 H880 V640 Z" fill="#cfd9c4"/>
+<path d="M0 640 V330 Q130 300 250 330 Q330 360 360 640 Z" fill="#4f7d4a"/>
+<path d="M880 640 V330 Q750 300 630 330 Q550 360 520 640 Z" fill="#4f7d4a"/>
+<path d="M372 600 V520 H388 V506 H404 V520 H420 V506 H436 V520 H452 V506 H468 V520 H484 V506 H500 V520 H508 V600 Z" fill="#8a4b3a"/>
+<rect x="362" y="490" width="26" height="110" fill="#6e3a2c"/><rect x="492" y="490" width="26" height="110" fill="#6e3a2c"/>
+<path d="M428 600 V566 Q440 548 452 566 V600 Z" fill="#2a1a14"/>
+<text x="440" y="476" text-anchor="middle" fill="#6e3a2c" font-size="28" font-weight="700">enemy city</text>
+<path d="M96 322 L140 262 L184 322 Z" fill="#fbfcfe" stroke="#31485c" stroke-width="3"/><path d="M140 322 V292" stroke="#31485c" stroke-width="3"/><path d="M140 262 V222" stroke="#31485c" stroke-width="3"/><path d="M140 222 L174 232 L140 244 Z" fill="#1a5fb4"/><text x="140" y="372" text-anchor="middle" fill="#ffffff" font-size="30" font-weight="700">General A</text>
+<path d="M696 322 L740 262 L784 322 Z" fill="#fbfcfe" stroke="#31485c" stroke-width="3"/><path d="M740 322 V292" stroke="#31485c" stroke-width="3"/><path d="M740 262 V222" stroke="#31485c" stroke-width="3"/><path d="M740 222 L774 232 L740 244 Z" fill="#a86f00"/><text x="740" y="372" text-anchor="middle" fill="#ffffff" font-size="30" font-weight="700">General B</text>
+<marker id="g0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#1a5fb4"/></marker><path d="M190 60 H690" stroke="#1a5fb4" stroke-width="6" stroke-linecap="round" marker-end="url(#g0)"/><rect x="322" y="39" width="237" height="42" rx="21" fill="#ffffff" stroke="#1a5fb4" stroke-width="3"/><text x="440" y="61" text-anchor="middle" dominant-baseline="middle" fill="#1a5fb4" font-size="26" font-weight="700">attack at dawn</text>
+<marker id="g1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#a86f00"/></marker><path d="M690 120 H190" stroke="#a86f00" stroke-width="6" stroke-linecap="round" marker-end="url(#g1)"/><rect x="382" y="99" width="116" height="42" rx="21" fill="#ffffff" stroke="#a86f00" stroke-width="3"/><text x="440" y="121" text-anchor="middle" dominant-baseline="middle" fill="#a86f00" font-size="26" font-weight="700">got it</text>
+<marker id="g2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#1a5fb4"/></marker><path d="M190 180 H480.0" stroke="#1a5fb4" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 10"/><rect x="202" y="159" width="206" height="42" rx="21" fill="#ffffff" stroke="#1a5fb4" stroke-width="3"/><text x="305" y="181" text-anchor="middle" dominant-baseline="middle" fill="#1a5fb4" font-size="26" font-weight="700">got your ack</text><path d="M462.0 162 L498.0 198 M498.0 162 L462.0 198" stroke="#c62828" stroke-width="9" stroke-linecap="round"/>
+</svg>
