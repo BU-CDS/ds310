@@ -331,3 +331,49 @@ $presentation-h2-font-size: 1.6em;
 .reveal .slides section.tight-figs .quarto-figure {
   margin-bottom: 10px;
 }
+
+// Two-phase-commit walk-through slides (L24): the protocol steps stay on
+// the left and the three-site figure on the right. The figure is a stack
+// of frames revealed in step with the bullets; each frame is opaque, so
+// a later frame covers the earlier ones. The theme's inline column layout
+// would wrap the pair.
+.reveal .slides section.twopc .columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+.reveal .slides section.twopc .column {
+  min-width: 0;
+}
+.reveal .slides section.twopc .column:first-child {
+  font-size: 0.88em;
+}
+.reveal .slides section.twopc .r-stack p {
+  margin: 0;
+}
+.reveal .slides section.twopc .r-stack img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: 800px;
+  margin: 0;
+}
+// Sub-bullets revealed as their own fragments sit beside ordinary nested
+// bullets on these slides, so give them the same indents and markers.
+.reveal .slides section.twopc .sub > ul {
+  margin-left: 2.4em;
+}
+.reveal .slides section.twopc .sub .sub > ul {
+  margin-left: 3.57em;
+  list-style-type: disc;
+}
+.reveal .slides section.twopc .sub .sub > ol {
+  margin-left: 3.47em;
+}
+// Key under the Two Generals figure (L24) mapping the story onto 2PC.
+.reveal .slides section.twopc .tg-key {
+  margin-top: 0.6em;
+  font-size: 0.72em;
+  text-align: center;
+  color: #3a5fcd;
+}
